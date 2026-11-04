@@ -1605,9 +1605,12 @@ const nlCutoff=(()=>{const d=new Date(); d.setMonth(d.getMonth()-6); return d.to
 const nlPlDefault=()=>PL.map((p,i)=>({p,i})).filter(x=>x.p.last>=nlCutoff).map(x=>x.i);
 let NL=null, nlLoaded=false, nlSaving=false, nlPending=false, nlSavedAt=null, nlSaveTimer=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* 4 nov 2026 (Maarten): een nieuwe lijst begint leeg; zelf lijsten aanvinken en nummers toevoegen. De oude standaard blijft als knop. */
+const nlEmptySources=()=>({eds:[],multi:false,sp:[],classics:false,pl:[],plRecent:false});
+const nlStdSources=()=>({eds:[N-3,N-2,N-1].filter(i=>i>=0),multi:true,sp:[NS-2,NS-1].filter(i=>i>=0),classics:true,pl:nlPlDefault(),plRecent:false});
 function nlDefaults(){
-  return {v:1,dv:2,stage:"setup",
-    sources:{eds:[N-3,N-2,N-1].filter(i=>i>=0),multi:true,sp:[NS-2,NS-1].filter(i=>i>=0),classics:true,pl:nlPlDefault(),plRecent:false},
+  return {v:1,dv:2,stage:"setup",touched:true,
+    sources:nlEmptySources(),
     extra:[],removed:[],pool:[],swipe:null,elo:{},games:{},tri:null,review:null,proposal:[],final:[],hist:[],date:"",updated:null};
 }
 function nlPool(){
@@ -1783,6 +1786,7 @@ async function viewNieuweLijst(){
   if(!nlLoaded){ app.innerHTML='<p class="muted">Concept laden…</p>'; NL=(await nlLoad())||nlDefaults(); nlLoaded=true;
     if(!Array.isArray(NL.sources.pl)){ NL.sources.pl=nlPlDefault(); NL.sources.plRecent=false; delete NL.sources.playlists; }
     if((NL.dv||1)<2){ nlMigrate(NL); nlSave(true); }
+    if(NL.stage==="setup"&&!NL.touched){ NL.sources=nlEmptySources(); NL.extra=[]; NL.removed=[]; NL.touched=true; nlSave(true); }
     if(location.hash!=="#nieuwe-lijst") return; }
   nlRender();
 }
@@ -1802,7 +1806,7 @@ function nlSetup(){
   const cnt={multi:Object.values(S).filter(x=>x.n>1).length,classics:Object.values(S).filter(x=>x.best&&x.best<=25).length};
   const hasPl=PL.length>0;
   const sb=nlSearchBox("nl-add",id=>{ if(!NL.extra.includes(id)) NL.extra.push(id); NL.removed=NL.removed.filter(x=>x!==id); nlSave(); nlSetup(); },()=>new Set(nlPool()));
-  app.innerHTML=nlBar(`<b>${pool.length}</b> nummers in de kandidatenlijst`)+nlHead("Kies je kandidaten","Stel samen uit welke nummers je je nieuwe top 100 kiest. Je standaardinstelling staat al aan; zet bronnen aan of uit naar wens.")+`
+  app.innerHTML=nlBar(`<b>${pool.length}</b> nummers in de kandidatenlijst`)+nlHead("Kies je kandidaten",pool.length?"Stel samen uit welke nummers je je nieuwe top 100 kiest: vink lijsten aan of uit en voeg losse nummers toe.":"Je begint met een lege kandidatenlijst. Vink hieronder aan uit welke lijsten je kiest, en voeg losse nummers toe die ook kans moeten maken.")+`
     <div class="nl-src">
       <section class="card"><h2>Je eigen lijsten</h2><p>Alle nummers uit de lijsten die je aanvinkt.</p>
         <div class="nl-chips">${E.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<label class="nl-chip"><input type="checkbox" data-ed="${i}" ${s.eds.includes(i)?"checked":""}><span>${fmtK(e.date)}${e.est?" ≈":""}</span></label>`).join("")}</div>
@@ -1811,7 +1815,7 @@ function nlSetup(){
         <label class="nl-tog"><input type="checkbox" id="nl-multi" ${s.multi?"checked":""}><span>Vaker dan één keer in je lijsten <span class="muted">(${cnt.multi})</span></span></label>
         <label class="nl-tog"><input type="checkbox" id="nl-classics" ${s.classics?"checked":""}><span>Vergeten klassiekers: ooit in de top 25 <span class="muted">(${cnt.classics})</span></span></label>
       </section>
-      <section class="card"><h2>Afspeellijsten</h2><p>Standaard aan: de lijsten waaraan je de laatste 6 maanden nog iets hebt toegevoegd.</p>
+      <section class="card"><h2>Afspeellijsten</h2><p>Alle nummers uit de afspeellijsten die je aanvinkt.</p>
         ${hasPl?`<div class="nl-chips">${PL.map((p,i)=>`<label class="nl-chip"><input type="checkbox" data-pl="${i}" ${(s.pl||[]).includes(i)?"checked":""}><span>${esc(p.name)} <span style="opacity:.7">· ${p.ids.length}</span></span></label>`).join("")}</div>
         <p class="muted" style="font-size:12.5px;margin-top:10px">${PL.map(p=>`${esc(p.name)}: laatst iets toegevoegd ${fmt(p.last)}`).join(" · ")}</p>
         <label class="nl-tog"><input type="checkbox" id="nl-plrecent" ${s.plRecent?"checked":""}><span>Alleen nummers die ik de laatste 6 maanden heb toegevoegd</span></label>`
@@ -1823,8 +1827,9 @@ function nlSetup(){
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px">
       <button class="btn" type="button" id="nl-start" ${pool.length<NL_SIZE?"disabled":""}>Start met swipen (${pool.length} nummers) →</button>
-      <button class="btn ghost" type="button" id="nl-def">Standaard herstellen</button>
-      ${pool.length<NL_SIZE?`<span class="muted">Je hebt minstens ${NL_SIZE} kandidaten nodig.</span>`:""}
+      <button class="btn ghost" type="button" id="nl-empty" ${pool.length||NL.extra.length?"":"disabled"}>Alles leegmaken</button>
+      <button class="btn ghost" type="button" id="nl-def" title="Laatste 3 lijsten, vaker genoteerd, klassiekers, laatste 2 Spotify-jaren en recente afspeellijsten">Mijn standaardselectie</button>
+      ${pool.length<NL_SIZE?`<span class="muted">Je hebt minstens ${NL_SIZE} kandidaten nodig${pool.length?` (nog ${NL_SIZE-pool.length})`:""}.</span>`:""}
     </div>
     <details class="nl-pool"><summary>Bekijk de kandidatenlijst (${pool.length}) en haal er nummers uit</summary>
       <div class="nl-mini">${pool.map(id=>S[id]).sort((a,b)=>a.a.localeCompare(b.a,"nl")).map(x=>`<span>${esc(x.a)} – ${esc(x.t)} <button type="button" data-rm="${x.id}" aria-label="Uit de kandidaten halen">×</button></span>`).join("")}</div>
@@ -1842,7 +1847,8 @@ function nlSetup(){
   app.querySelectorAll("[data-unextra]").forEach(b=>b.addEventListener("click",()=>{ NL.extra=NL.extra.filter(x=>x!==+b.dataset.unextra); upd(); }));
   app.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ NL.removed.push(+b.dataset.rm); NL.extra=NL.extra.filter(x=>x!==+b.dataset.rm); nlSave(); nlSetup(); const d=app.querySelector(".nl-pool"); if(d) d.open=true; }));
   const ur=document.getElementById("nl-unrm"); if(ur) ur.addEventListener("click",()=>{ NL.removed=[]; upd(); });
-  document.getElementById("nl-def").addEventListener("click",()=>{ const keep={extra:[],removed:[]}; NL.sources=nlDefaults().sources; Object.assign(NL,keep); upd(); });
+  document.getElementById("nl-def").addEventListener("click",()=>{ NL.sources=nlStdSources(); upd(); });
+  document.getElementById("nl-empty").addEventListener("click",()=>{ NL.sources=nlEmptySources(); NL.extra=[]; NL.removed=[]; upd(); });
   document.getElementById("nl-start").addEventListener("click",()=>{
     NL.pool=nlPool(); NL.elo={}; NL.games={};
     NL.swipe={round:1,queue:shuffle(NL.pool),keep:[],i:0}; NL.stage="swipe"; NL.hist=[]; nlSave(true); nlRender(); window.scrollTo(0,0);
@@ -1979,9 +1985,9 @@ function nlPublished(){ const e=E[N-1]; return !!NL&&e&&e.date===NL.date&&e.rows
 function nlCheck(){
   const f=NL.final, done=NL.stage==="klaar";
   const today=new Date().toISOString().slice(0,10);
-  app.innerHTML=nlBar(done?`Klaar · je nieuwe lijst van ${NL.date?fmt(NL.date):"vandaag"} is opgeslagen`:`Stap 5 · eindcheck van ${f.length} nummers`)+nlHead(done?"Je nieuwe top 100":"Laatste check",done?(nlPublished()?`Je lijst staat op de site als <a class="alink" href="#lijst-${N}">editie #${N}</a>, met stijgers, dalers en punten. Wil je later weer een nieuwe lijst maken, kies dan Opnieuw beginnen.`:"Laat Claude weten dat je lijst klaar is. Dan wordt hij editie #"+(N+1)+" op je site, met stijgers, dalers en punten."):"Schuif nummers met de pijltjes omhoog of omlaag. Ernaast zie je wat er verandert ten opzichte van je lijst van "+fmt(E[N-1].date)+".")+`
+  app.innerHTML=nlBar(done?`Klaar · je nieuwe lijst van ${NL.date?fmt(NL.date):"vandaag"} is opgeslagen`:`Stap 5 · eindcheck van ${f.length} nummers`)+nlHead(done?"Je nieuwe top 100":"Laatste check",done?(nlPublished()?`Je lijst staat op de site als <a class="alink" href="#lijst-${N}">editie #${N}</a>, met stijgers, dalers en punten. Wil je weer een nieuwe lijst maken, kies dan Nieuwe lijst maken.`:"Laat Claude weten dat je lijst klaar is. Dan wordt hij editie #"+(N+1)+" op je site, met stijgers, dalers en punten."):"Schuif nummers met de pijltjes omhoog of omlaag. Ernaast zie je wat er verandert ten opzichte van je lijst van "+fmt(E[N-1].date)+".")+`
     ${done?"":`<div class="nl-actions" style="margin-top:0"><label class="nl-date">Datum van de lijst <input type="date" id="nl-date" value="${NL.date||today}"></label><button class="btn" type="button" id="nl-done">Lijst afronden en opslaan</button></div>`}
-    ${done?`<div class="nl-actions" style="margin-top:0"><button class="btn" type="button" id="nl-copy">Kopieer als tabel (voor Excel)</button><button class="btn ghost" type="button" id="nl-edit">Toch nog aanpassen</button></div>`:""}
+    ${done?`<div class="nl-actions" style="margin-top:0">${nlPublished()?`<button class="btn" type="button" id="nl-new">Nieuwe lijst maken →</button>`:""}<button class="btn${nlPublished()?" ghost":""}" type="button" id="nl-copy">Kopieer als tabel (voor Excel)</button><button class="btn ghost" type="button" id="nl-edit">Toch nog aanpassen</button></div>`:""}
     <div class="rows" style="margin-top:16px">${f.map((id,i)=>`<div class="nl-row fin"><span class="pos">${String(i+1).padStart(2,"0")}</span><span class="mvcell">${nlMove(id)}</span>
       <span class="nl-rt"><b>${esc(S[id].t)}${liveChip(id)}</b><small>${esc(S[id].a)}</small></span>${previewBtn(id)}
       ${done?"":`<span class="nl-arrows"><button type="button" class="ar" data-up="${i}" ${i===0?"disabled":""} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${i}" ${i===f.length-1?"disabled":""} aria-label="Omlaag">▼</button></span>`}</div>`).join("")}</div>`;
@@ -1991,6 +1997,7 @@ function nlCheck(){
   app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.down; swap(i,i+1); }));
   const dn=document.getElementById("nl-done"); if(dn) dn.addEventListener("click",()=>{ NL.date=document.getElementById("nl-date").value||today; NL.stage="klaar"; nlSave(true); nlCheck(); window.scrollTo(0,0); });
   const ed=document.getElementById("nl-edit"); if(ed) ed.addEventListener("click",()=>{ NL.stage="check"; nlSave(true); nlCheck(); });
+  const nw=document.getElementById("nl-new"); if(nw) nw.addEventListener("click",()=>{ NL=nlDefaults(); nlSave(true); nlRender(); window.scrollTo(0,0); });
   const cp=document.getElementById("nl-copy"); if(cp) cp.addEventListener("click",async()=>{
     const txt="Plek\tArtiest\tNummer\n"+f.map((id,i)=>`${i+1}\t${S[id].a}\t${S[id].t}`).join("\n");
     try{ await navigator.clipboard.writeText(txt); toast("Gekopieerd. Plak het in Excel."); }catch(e){ toast("Kopiëren lukte niet in deze weergave."); }
