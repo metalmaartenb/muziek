@@ -369,6 +369,41 @@ footer .wrap{padding-block:18px 28px;color:var(--faint);font-size:12.5px;display
   .artsongs{padding-left:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Böhms top 100 ---------- */
+.bh-login{max-width:620px}
+.bh-form{margin-top:22px;display:grid;gap:18px}
+.bh-form fieldset{border:0;margin:0;padding:0}
+.bh-form legend{font-weight:500;margin-bottom:10px}
+.bh-names{display:flex;flex-wrap:wrap;gap:8px}
+.bh-names .nl-chip>span{font-size:16px;padding:10px 18px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.bh-code{display:grid;gap:8px;font-weight:500}
+.bh-code input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit;font-size:16px;max-width:320px}
+.bh-code input:focus{outline:none;border-color:var(--accent)}
+.bh-form .btn{justify-self:start;min-height:44px}
+.bh-note{font-size:13px;margin:0}
+.bh-how{margin:18px 0 0;padding-left:20px;display:grid;gap:10px;max-width:72ch;color:var(--muted)}
+.bh-how b{color:var(--fg)}
+.bh-swipe{max-width:640px;margin:22px auto 0}
+.bh-sw{min-height:200px}
+.bh-sw .nl-t{font-size:30px}
+.bh-prog{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin:14px 0}
+.bh-prog i{display:block;height:100%;background:var(--accent)}
+.bh-pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bh-pt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit;min-height:44px;text-align:center}
+.bh-pt b{font-family:var(--display);font-size:30px;line-height:1}
+.bh-pt span{font-size:13px;color:var(--muted)}
+.bh-pt:hover,.bh-pt:focus-visible{border-color:var(--accent);outline:none}
+.bh-pt.p3{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bh-pt.p3 span{color:var(--on-accent)}
+.bh-row{grid-template-columns:40px minmax(0,1fr) 36px auto}
+.bh-row .btn.sm{white-space:nowrap}
+.bh-adm{grid-template-columns:40px minmax(0,1fr) auto 56px}
+.bh-per{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bh-per span{border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+.bh-adm .pts{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.card ol li>span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.card ol li>span>span:first-child{display:block}
+@media (max-width:640px){.bh-pts{grid-template-columns:minmax(0,1fr)}.bh-pt{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left}.bh-sw .nl-t{font-size:24px}.bh-sw{min-height:0}.bh-adm{grid-template-columns:32px minmax(0,1fr) 48px}.bh-adm .bh-per{grid-column:2;justify-content:flex-start}}
 /* ---------- homepagina: draaitafel als middelpunt ---------- */
 .hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:-40px;margin-bottom:-56px;min-height:calc(100vh - 70px);overflow:hidden;background:#0b0e18;isolation:isolate}
 .stage-bg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-2;filter:blur(1.5px) saturate(1.15)}
@@ -666,6 +701,7 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
       <a href="#concerten" data-nav="concerten">Concerten</a>
       <a href="#spotify" data-nav="spotify" title="Spotify-jaarlijsten">Spotify</a>
       <a href="#top2000" data-nav="top2000" title="NPO Radio 2 Top 2000">Top 2000</a>
+      <a href="#bohm" data-nav="bohm" title="De familielijst">Böhms top 100</a>
     </nav>
     <button class="mic-btn" id="mic-btn" type="button" aria-label="Wat hoor ik? Laat een nummer herkennen" title="Wat hoor ik?">🎤<span> Wat hoor ik?</span></button>
   </div>
@@ -2977,6 +3013,222 @@ function viewConcerten(){ const C=D.concerts||[];
   app.querySelectorAll("a[data-coq]").forEach(a=>{ if(a.getAttribute("href")==="#concerten") a.addEventListener("click",e=>{ e.preventDefault(); coQ=a.dataset.coq; document.getElementById("coq").value=coQ; draw(); document.getElementById("coq").scrollIntoView({block:"center"}); }); });
   draw(); }
 
+/* ---------- Böhms top 100 (8 dec 2026) ----------
+   Familielijst: Brenda, Joost, Daniel, Lars en Maarten brengen elk 35 nummers in (D.bohm.songs, later toegevoegd).
+   Iedereen logt in met naam + eigen code en maakt zijn EIGEN top 100 uit alle nummers, in vier stappen:
+   1 swipen (3/2/1 punt) · 2 duels per drie (alleen 2 en 3 punten) · 3 top 10 uit je hoogste 25 · 4 grens 85–105.
+   Wat iemand kiest is geheim: je ziet alleen je eigen keuzes; wie welk nummer inbracht zie je niet. Maarten (beheer) ziet alles.
+   Opslag nu: alleen in deze browser (testversie). Later: Supabase (bhStore vervangen), met codes die op de server worden gecontroleerd. */
+const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
+const BH_STEPS=["Swipen","Duels","Top 10","Grens 85–105","Klaar"];
+const BH_PTS={3:"Leuk, zou ik ook op stemmen",2:"Leuk liedje",1:"Tja, ieder zijn eigen keuze"};
+let bhDemo=false, bhUser=null, BHS=null, bhPick=[], bhSongsCache=null;
+try{ bhUser=sessionStorage.getItem("bohm-user")||null; bhDemo=sessionStorage.getItem("bohm-demo")==="1"; }catch(e){}
+const bhReal=()=>((D.bohm&&D.bohm.songs)||[]).length>0;
+/* testmodus zonder echte lijsten: 175 voorbeeldnummers uit je eigen data, 35 per persoon (een paar dubbel) */
+function bhDemoSongs(){
+  const pool=D.alltime.map(id=>S[id]).filter(s=>s&&s.sp).slice(0,172), out=[];
+  pool.forEach((s,i)=>out.push({a:s.a,t:s.t,sp:s.sp,by:[BH_PEOPLE[i%5]]}));
+  [0,7,14].forEach((k,j)=>out[k].by.push(BH_PEOPLE[(j+2)%5]));   // een paar nummers door twee mensen ingebracht
+  return out; }
+function bhSongs(){ if(!bhSongsCache) bhSongsCache=bhDemo?bhDemoSongs():((D.bohm&&D.bohm.songs)||[]); return bhSongsCache; }
+const bhOwn=u=>bhSongs().map((s,i)=>s.by.includes(u)?i:-1).filter(i=>i>=0);
+/* opslag: nu per browser; later Supabase met dezelfde functies */
+const bhStore={
+  key:u=>(bhDemo?"bohm-demo-v1:":"bohm-v1:")+u,
+  async load(u){ try{ return JSON.parse(localStorage.getItem(this.key(u))||"null"); }catch(e){ return null; } },
+  async save(u,st){ try{ localStorage.setItem(this.key(u),JSON.stringify(st)); return true; }catch(e){ return false; } },
+  async all(){ const o={}; for(const p of BH_PEOPLE) o[p]=await this.load(p); return o; },
+  async reset(u){ try{ localStorage.removeItem(this.key(u)); }catch(e){} }
+};
+let bhSaveT=null;
+function bhSave(){ if(!BHS) return; BHS.updated=new Date().toISOString(); clearTimeout(bhSaveT); bhSaveT=setTimeout(()=>bhStore.save(bhUser,BHS),300); }
+function bhNew(u){ const own=new Set(bhOwn(u)), pts={};
+  own.forEach(i=>pts[i]=3);                                   // je eigen nummers tellen als 3 punten
+  const order=shuffle(bhSongs().map((s,i)=>i).filter(i=>!own.has(i)));
+  return {v:1,user:u,stage:"intro",sw:{order,i:0,pts},duel:null,hist:[],top10:[],rank:[],final:[],updated:null}; }
+
+/* kaartjes */
+const bhPlay=s=>s.sp?`<a class="play found" href="https://open.spotify.com/track/${esc(s.sp)}" target="_blank" rel="noopener" aria-label="Speel ${esc(s.t)} van ${esc(s.a)}">▶</a>`
+  :`<a class="play" href="https://open.spotify.com/search/${encodeURIComponent(s.a+" "+s.t)}" target="_blank" rel="noopener" aria-label="Zoek ${esc(s.t)} op Spotify">▶</a>`;
+function bhCard(i,o={}){ const s=bhSongs()[i];
+  return `<div class="nl-card${o.cls?" "+o.cls:""}" ${o.attrs||""}>${o.badge||""}
+    <div class="nl-t">${esc(s.t)}</div><div class="nl-a">${esc(s.a)}</div>
+    ${o.info?`<div class="nl-i">${o.info}</div>`:""}
+    <div class="nl-c">${bhPlay(s)}${o.foot||""}</div></div>`; }
+const bhRow=(i,pre,post)=>{ const s=bhSongs()[i]; return `<div class="nl-row bh-row">${pre||""}<span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span>${bhPlay(s)}${post||""}</div>`; };
+function bhBar(progress){ const si={intro:-1,swipe:0,duel:1,top10:2,border:3,klaar:4}[BHS.stage];
+  return `<div class="nl-bar" role="status"><div class="nl-steps">${BH_STEPS.map((s,i)=>`<span class="${i===si?"on":i<si?"done":""}">${s}</span>`).join("")}</div>
+    <div class="nl-prog">${progress}</div>
+    <div class="nl-tools"><span class="muted">Ingelogd als <b style="color:var(--fg)">${esc(bhUser)}</b>${bhDemo?" · testmodus":""}</span>
+      ${bhUser===BH_ADMIN?`<a class="btn ghost sm" href="#bohm" id="bh-admin">Beheer</a>`:""}<button class="btn ghost sm" type="button" id="bh-out">Uitloggen</button></div></div>`; }
+function bhWireBar(){ const o=document.getElementById("bh-out"); if(o) o.addEventListener("click",()=>{ bhUser=null; BHS=null; try{ sessionStorage.removeItem("bohm-user"); }catch(e){} viewBohm(); });
+  const a=document.getElementById("bh-admin"); if(a) a.addEventListener("click",ev=>{ ev.preventDefault(); bhAdmin(); }); }
+const bhHead=(t,l)=>`<div class="eyebrow">Böhms top 100${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">${t}</h1>${l?`<p class="lede">${l}</p>`:""}`;
+
+/* inloggen */
+async function viewBohm(){
+  if(bhUser){ BHS=(await bhStore.load(bhUser))||bhNew(bhUser); return bhRender(); }
+  const real=bhReal();
+  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Böhms top 100. Iedereen brengt 35 nummers in en maakt daarna zijn eigen top 100 uit alle nummers van de familie. Wat jij kiest, blijft geheim.")}
+    <form class="card bh-form" id="bh-form" autocomplete="off">
+      <fieldset><legend>Wie ben je?</legend><div class="bh-names">${BH_PEOPLE.map(p=>`<label class="nl-chip"><input type="radio" name="bh-who" value="${p}"><span>${p}</span></label>`).join("")}</div></fieldset>
+      <label class="bh-code">Jouw code <input type="password" id="bh-code" inputmode="text" placeholder="Je persoonlijke code" autocomplete="off"></label>
+      <button class="btn" type="submit">Inloggen →</button>
+      <p class="muted bh-note">Testversie: de code wordt nog niet gecontroleerd en je keuzes worden alleen in deze browser bewaard. Zodra de echte inlog klaar is, werkt dit op elke telefoon of computer.</p>
+    </form>
+    ${real?"":`<div class="note" style="margin-top:18px">De lijsten van de familie zijn nog niet toegevoegd. Je kunt het alvast uitproberen met <b>172 voorbeeldnummers</b> uit Maartens eigen lijsten.
+      <label class="nl-tog" style="margin-top:10px"><input type="checkbox" id="bh-demo" checked><span>Testmodus met voorbeeldnummers</span></label></div>`}</div>`;
+  document.getElementById("bh-form").addEventListener("submit",async ev=>{ ev.preventDefault();
+    const w=app.querySelector('input[name="bh-who"]:checked'); if(!w){ toast("Kies eerst je naam."); return; }
+    const dm=document.getElementById("bh-demo"); if(!real&&!(dm&&dm.checked)){ toast("De lijsten zijn nog niet toegevoegd. Zet de testmodus aan om het uit te proberen."); return; }
+    bhDemo=!real; bhSongsCache=null; bhUser=w.value;
+    try{ sessionStorage.setItem("bohm-user",bhUser); sessionStorage.setItem("bohm-demo",bhDemo?"1":"0"); }catch(e){}
+    viewBohm(); window.scrollTo(0,0); }); }
+function bhRender(){ const st=BHS.stage;
+  if(st==="intro") return bhIntro(); if(st==="swipe") return bhSwipe(); if(st==="duel") return bhDuel();
+  if(st==="top10") return bhTop10(); if(st==="border") return bhBorder(); return bhDone(); }
+
+/* uitleg + je eigen 35 */
+function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
+  app.innerHTML=bhBar(`Welkom, ${esc(bhUser)}`)+bhHead(`Hoi ${esc(bhUser)}!`,`Er doen ${n} nummers mee. Zo maak je in vier stappen jouw top 100:`)+`
+    <ol class="bh-how">
+      <li><b>Swipen.</b> Je krijgt de ${n-own.length} nummers van de anderen één voor één en geeft 3, 2 of 1 punt: <i>${BH_PTS[3]}</i> (3), <i>${BH_PTS[2]}</i> (2) of <i>${BH_PTS[1]}</i> (1). Je eigen nummers tellen automatisch als 3 punten. Wie welk nummer inbracht, zie je niet.</li>
+      <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Alleen nummers met 2 of 3 punten doen mee; nummers met 1 punt komen niet meer terug.</li>
+      <li><b>Je top 10.</b> Uit je hoogste 25 kies je je top 10 en schuif je ze op volgorde.</li>
+      <li><b>De grens.</b> Je bekijkt de nummers op plek 85 tot en met 105 en schuift ze zo dat precies de goede nummers je top 100 halen.</li>
+    </ol>
+    <p class="muted">Je kunt tussendoor stoppen: je keuzes worden bewaard. Je lijst is geheim; alleen jij ziet hem.</p>
+    <details class="nl-pool"><summary>Jouw ${own.length} ingebrachte nummers</summary><div class="rows">${own.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`)).join("")||'<p class="muted">Nog niet toegevoegd.</p>'}</div></details>
+    <div class="nl-actions"><button class="btn" type="button" id="bh-go">Begin met swipen →</button></div>`;
+  bhWireBar();
+  document.getElementById("bh-go").addEventListener("click",()=>{ BHS.stage="swipe"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
+
+/* stap 1: swipen */
+function bhSwipe(){ const w=BHS.sw, n=w.order.length;
+  if(w.i>=n) return bhSwipeDone();
+  const i=w.order[w.i], cnt={1:0,2:0,3:0}; w.order.slice(0,w.i).forEach(x=>cnt[w.pts[x]]++);
+  app.innerHTML=bhBar(`Stap 1 · nummer <b>${w.i+1}</b> van ${n} · ${cnt[3]}× 3 · ${cnt[2]}× 2 · ${cnt[1]}× 1`)+bhHead("Swipen","Hoeveel punten geef je dit nummer? Sneltoetsen: 3, 2 of 1.")+`
+    <div class="bh-swipe"><div class="bh-prog" aria-hidden="true"><i style="width:${Math.round(w.i/n*100)}%"></i></div>${bhCard(i,{cls:"bh-sw"})}
+      <div class="bh-pts">${[3,2,1].map(p=>`<button type="button" class="bh-pt p${p}" data-pt="${p}"><b>${p}</b><span>${BH_PTS[p]}</span></button>`).join("")}</div>
+      <div class="nl-actions sub"><button class="btn ghost sm" type="button" id="bh-undo" ${w.i?"":"disabled"}>Vorige terug</button></div></div>`;
+  bhWireBar();
+  app.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>bhGive(+b.dataset.pt)));
+  document.getElementById("bh-undo").addEventListener("click",()=>{ if(!w.i) return; w.i--; delete w.pts[w.order[w.i]]; bhSave(); bhSwipe(); }); }
+function bhGive(p){ const w=BHS.sw; if(BHS.stage!=="swipe"||w.i>=w.order.length) return; w.pts[w.order[w.i]]=p; w.i++; bhSave(); bhSwipe(); }
+document.addEventListener("keydown",ev=>{ if(location.hash!=="#bohm"||!BHS||BHS.stage!=="swipe") return;
+  if(ev.target.closest&&ev.target.closest("input,textarea,select")) return;
+  if(["1","2","3"].includes(ev.key)){ ev.preventDefault(); bhGive(+ev.key); } });
+function bhSwipeDone(){ const w=BHS.sw, players=Object.keys(w.pts).map(Number).filter(i=>w.pts[i]>=2), ones=Object.keys(w.pts).filter(i=>w.pts[i]===1).length;
+  app.innerHTML=bhBar("Stap 1 klaar")+bhHead("Swipen klaar!",`Je gaf ${Object.values(w.pts).filter(p=>p===3).length} nummers 3 punten en ${Object.values(w.pts).filter(p=>p===2).length} nummers 2 punten (je eigen nummers tellen als 3).`)+`
+    <div class="note"><b>Let op:</b> de ${ones} nummers waaraan je 1 punt gaf, komen niet meer terug. Met de andere ${players.length} nummers ga je nu duels doen: steeds drie tegelijk op volgorde zetten.</div>
+    <div class="nl-actions"><button class="btn" type="button" id="bh-go">Begin met de duels →</button><button class="btn ghost" type="button" id="bh-back">Laatste nummer nog aanpassen</button></div>`;
+  bhWireBar();
+  document.getElementById("bh-go").addEventListener("click",()=>{ bhStartDuel(players); bhSave(); bhRender(); window.scrollTo(0,0); });
+  document.getElementById("bh-back").addEventListener("click",()=>{ w.i--; delete w.pts[w.order[w.i]]; bhSave(); bhSwipe(); }); }
+
+/* stap 2: duels per drie (Elo, zoals bij je eigen Nieuwe lijst) */
+const bhElo=i=>BHS.duel.elo[i]??1000;
+function bhGroups(players,first){ const list=first?shuffle(players):[...players].sort((a,b)=>(bhElo(b)+(Math.random()-.5)*30)-(bhElo(a)+(Math.random()-.5)*30));
+  const g=[]; for(let k=0;k+3<=list.length;k+=3) g.push(list.slice(k,k+3));
+  const rest=list.slice(g.length*3); if(rest.length){ const o=shuffle(players.filter(x=>!rest.includes(x))); while(rest.length<3&&o.length) rest.push(o.pop()); if(rest.length===3) g.push(rest); }
+  return g; }
+function bhStartDuel(players){ const elo={}; players.forEach(i=>elo[i]=BHS.sw.pts[i]===3?1050:950);   // 3 punten begint iets hoger
+  BHS.duel={players,elo,games:{},round:1,rounds:BH_DUEL_ROUNDS,gi:0,groups:[]}; BHS.duel.groups=bhGroups(players,true); BHS.stage="duel"; BHS.hist=[]; bhPick=[]; }
+function bhApply(order){ const K=32,d={},E_=BHS.duel.elo; order.forEach(i=>d[i]=0);
+  for(let a=0;a<order.length;a++) for(let b=a+1;b<order.length;b++){ const x=order[a],y=order[b],ex=1/(1+Math.pow(10,(bhElo(y)-bhElo(x))/400)); d[x]+=K*(1-ex); d[y]-=K*(1-ex); }
+  order.forEach(i=>{ E_[i]=Math.round((bhElo(i)+d[i])*10)/10; BHS.duel.games[i]=(BHS.duel.games[i]||0)+1; }); }
+const bhOrder=()=>[...BHS.duel.players].sort((a,b)=>bhElo(b)-bhElo(a));
+function bhDuel(){ const t=BHS.duel;
+  if(t.players.length<3){ return bhDuelDone(); }
+  const g=t.groups[t.gi], badge=i=>{ const p=bhPick.indexOf(i); return p>=0?`<span class="nl-badge">${p+1}</span>`:""; };
+  const done=(t.round-1)*t.groups.length+t.gi, total=t.rounds*t.groups.length;
+  app.innerHTML=bhBar(`Stap 2 · ronde ${t.round} van ${t.rounds} · groepje ${t.gi+1} van ${t.groups.length} · ${t.players.length} nummers`)+bhHead("Duels","Klik de nummers aan in volgorde van voorkeur: eerst je favoriet, dan de tweede. De derde volgt vanzelf.")+`
+    <div class="bh-prog" aria-hidden="true"><i style="width:${Math.round(done/total*100)}%"></i></div>
+    <div class="nl-trio">${g.map(i=>bhCard(i,{cls:"pick"+(bhPick.includes(i)?" picked":""),attrs:`data-pick="${i}" role="button" tabindex="0" aria-pressed="${bhPick.includes(i)}"`,badge:badge(i),
+      foot:`<span class="nl-rank">${BHS.sw.pts[i]} punten</span>`})).join("")}</div>
+    <div class="nl-actions">
+      <button class="btn" type="button" id="bh-ok" ${bhPick.length===3?"":"disabled"}>Bevestig volgorde →</button>
+      <button class="btn ghost" type="button" id="bh-clear" ${bhPick.length?"":"disabled"}>Opnieuw kiezen</button>
+      <button class="btn ghost sm" type="button" id="bh-undo" ${BHS.hist.length?"":"disabled"}>Vorig groepje terug</button>
+      ${t.round>1?`<button class="btn ghost sm" type="button" id="bh-stop">Genoeg gekozen: door naar mijn top 10</button>`:""}
+    </div>`;
+  bhWireBar();
+  const choose=i=>{ if(bhPick.includes(i)) return; bhPick.push(i); if(bhPick.length===2) bhPick.push(g.find(x=>!bhPick.includes(x))); bhDuel(); };
+  app.querySelectorAll("[data-pick]").forEach(c=>{ c.addEventListener("click",ev=>{ if(ev.target.closest("a")) return; choose(+c.dataset.pick); });
+    c.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); choose(+c.dataset.pick); } }); });
+  document.getElementById("bh-clear").addEventListener("click",()=>{ bhPick=[]; bhDuel(); });
+  document.getElementById("bh-ok").addEventListener("click",()=>{ const prev={}; g.forEach(i=>prev[i]=[t.elo[i],t.games[i]]);
+    BHS.hist.push({gi:t.gi,round:t.round,prev}); if(BHS.hist.length>30) BHS.hist.shift();
+    bhApply(bhPick); bhPick=[]; t.gi++;
+    if(t.gi>=t.groups.length){ t.round++; t.gi=0; BHS.hist=[]; if(t.round>t.rounds){ bhSave(); return bhDuelDone(); } t.groups=bhGroups(t.players,false); }
+    bhSave(); bhDuel(); });
+  document.getElementById("bh-undo").addEventListener("click",()=>{ const h=BHS.hist.pop(); if(!h) return;
+    Object.entries(h.prev).forEach(([i,[e,gm]])=>{ if(e===undefined) delete t.elo[i]; else t.elo[i]=e; if(gm===undefined) delete t.games[i]; else t.games[i]=gm; });
+    t.gi=h.gi; t.round=h.round; bhPick=[]; bhSave(); bhDuel(); });
+  const st=document.getElementById("bh-stop"); if(st) st.addEventListener("click",bhDuelDone); }
+function bhDuelDone(){ BHS.rank=bhOrder(); BHS.top10=[]; BHS.stage="top10"; bhSave(); bhRender(); window.scrollTo(0,0); }
+
+/* stap 3: top 10 uit je hoogste 25 */
+function bhTop10(){ const cand=BHS.rank.slice(0,25), sel=BHS.top10;
+  app.innerHTML=bhBar(`Stap 3 · <b>${sel.length}</b> van 10 gekozen`)+bhHead("Jouw top 10","Hieronder staan je 25 hoogste nummers uit de duels. Kies er 10 en zet ze met de pijltjes op volgorde.")+`
+    <div class="nl-two">
+      <section><h2>Je hoogste 25</h2><div class="rows">${cand.map((i,k)=>{ const on=sel.includes(i);
+        return bhRow(i,`<span class="pos">${k+1}</span>`,`<button type="button" class="btn ${on?"":"ghost "}sm" data-t10="${i}" ${!on&&sel.length>=10?"disabled":""}>${on?"✓ gekozen":"Kies"}</button>`); }).join("")}</div></section>
+      <section><h2>Jouw top 10</h2><div class="rows">${sel.length?sel.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<sel.length-1?"":"disabled"} aria-label="Omlaag">▼</button><button type="button" class="ar" data-rm="${i}" aria-label="Weghalen">×</button></span>`)).join(""):'<p class="muted">Kies links je 10 favorieten.</p>'}</div>
+        <div class="nl-actions"><button class="btn" type="button" id="bh-go" ${sel.length===10?"":"disabled"}>Top 10 vastzetten →</button></div></section>
+    </div>`;
+  bhWireBar();
+  const re=()=>{ bhSave(); const y=window.scrollY; bhTop10(); window.scrollTo(0,y); };
+  app.querySelectorAll("[data-t10]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.t10; const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else if(sel.length<10) sel.push(i); re(); }));
+  app.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ sel.splice(sel.indexOf(+b.dataset.rm),1); re(); }));
+  app.querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.up; [sel[k-1],sel[k]]=[sel[k],sel[k-1]]; re(); }));
+  app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.down; [sel[k+1],sel[k]]=[sel[k],sel[k+1]]; re(); }));
+  document.getElementById("bh-go").addEventListener("click",()=>{
+    const rest=BHS.rank.filter(i=>!sel.includes(i)), ones=shuffle(Object.keys(BHS.sw.pts).map(Number).filter(i=>BHS.sw.pts[i]===1));
+    BHS.final=[...sel,...rest,...ones];               // 1-puntnummers alleen achteraan, als er anders geen 100 zijn
+    BHS.stage="border"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
+
+/* stap 4: de grens, plek 85 t/m 105 */
+function bhBorder(){ const f=BHS.final, from=Math.min(84,Math.max(0,f.length-21)), to=Math.min(f.length,105);
+  const rows=[]; for(let k=from;k<to;k++){ if(k===BH_TOP) rows.push(`<div class="rc-cut">Hier eindigt je top 100</div>`);
+    rows.push(bhRow(f[k],`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><button type="button" class="ar" data-up="${k}" ${k>from?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<to-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`).replace('nl-row bh-row',`nl-row bh-row${k>=BH_TOP?" rc-out":""}`)); }
+  app.innerHTML=bhBar(`Stap 4 · plek ${from+1} tot en met ${to}`)+bhHead("De grens",f.length>BH_TOP?"Welke nummers halen nét wel je top 100 en welke nét niet? Schuif ze met de pijltjes. Alles boven de streep staat in je lijst.":"Schuif de nummers onderaan je lijst nog op de goede plek.")+`
+    <div class="rows bh-border">${rows.join("")}</div>
+    <div class="nl-actions"><button class="btn" type="button" id="bh-go">Mijn top 100 is klaar →</button><button class="btn ghost" type="button" id="bh-back">Terug naar mijn top 10</button></div>`;
+  bhWireBar();
+  const re=()=>{ bhSave(); const y=window.scrollY; bhBorder(); window.scrollTo(0,y); };
+  app.querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.up; [f[k-1],f[k]]=[f[k],f[k-1]]; re(); }));
+  app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.down; [f[k+1],f[k]]=[f[k],f[k+1]]; re(); }));
+  document.getElementById("bh-go").addEventListener("click",()=>{ BHS.stage="klaar"; BHS.done=new Date().toISOString(); bhSave(); bhRender(); window.scrollTo(0,0); });
+  document.getElementById("bh-back").addEventListener("click",()=>{ BHS.stage="top10"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
+
+/* klaar: je eigen (geheime) top 100 */
+function bhDone(){ const f=BHS.final.slice(0,BH_TOP);
+  app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Jouw top 100",`Dit is jouw lijst, ${esc(bhUser)}. Alleen jij ziet hem. Als iedereen klaar is, maakt Maarten er de Böhms top 100 van.`)+`
+    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-edit">Grens 85–105 nog aanpassen</button></div>
+    <div class="rows" style="margin-top:12px">${f.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`)).join("")}</div>`;
+  bhWireBar();
+  document.getElementById("bh-edit").addEventListener("click",()=>{ BHS.stage="border"; bhSave(); bhRender(); }); }
+
+/* beheer (alleen Maarten): voortgang van iedereen en de samengestelde lijst */
+async function bhAdmin(){ if(bhUser!==BH_ADMIN) return; const all=await bhStore.all(), songs=bhSongs();
+  const stat=p=>{ const s=all[p]; if(!s) return "nog niet begonnen";
+    return {intro:"ingelogd",swipe:`swipen ${s.sw.i} van ${s.sw.order.length}`,duel:`duels, ronde ${s.duel?s.duel.round:1}`,top10:"kiest top 10",border:"bij de grens 85–105",klaar:"klaar"}[s.stage]||s.stage; };
+  const done=BH_PEOPLE.filter(p=>all[p]&&all[p].stage==="klaar"), sc={}, cnt={}, per={};
+  done.forEach(p=>all[p].final.slice(0,BH_TOP).forEach((i,k)=>{ sc[i]=(sc[i]||0)+(BH_TOP-k); cnt[i]=(cnt[i]||0)+1; (per[i]=per[i]||{})[p]=k+1; }));
+  const fam=Object.keys(sc).map(Number).sort((a,b)=>sc[b]-sc[a]||cnt[b]-cnt[a]).slice(0,BH_TOP);
+  app.innerHTML=`<div class="eyebrow">Böhms top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
+    <p class="lede">Alleen voor jou. ${bhDemo?"In de testversie zie je alleen wat in deze browser is gedaan.":""}</p>
+    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button></div>
+    <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><span class="title">${p}</span><small>${bhOwn(p).length} nummers ingebracht</small></span><span class="val">${stat(p)}</span></li>`).join("")}</ol></div>
+      <div class="card"><h2>Zo wordt geteld</h2><p>Iedereen maakt een eigen top 100. Plek 1 is 100 punten, plek 100 is 1 punt. De punten van iedereen worden opgeteld; bij gelijke stand wint het nummer dat in de meeste lijsten staat.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
+    <h2 style="margin-top:28px">De Böhms top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
+    ${fam.length?`<div class="rows">${fam.map((i,k)=>{ const s=songs[i]; return `<div class="nl-row bh-adm"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)} · ingebracht door ${s.by.join(" en ")}</small></span><span class="bh-per">${done.map(p=>`<span title="${p}">${p[0]} ${per[i][p]||"–"}</span>`).join("")}</span><span class="pts">${sc[i]}</span></div>`; }).join("")}</div>`:'<p class="muted">Nog niemand is klaar.</p>'}
+    ${bhDemo?`<div class="nl-actions"><button class="btn ghost sm" type="button" id="bh-wipe">Testgegevens in deze browser wissen</button></div>`:""}`;
+  document.getElementById("bh-mine").addEventListener("click",()=>bhRender());
+  const wp=document.getElementById("bh-wipe"); if(wp) wp.addEventListener("click",async()=>{ for(const p of BH_PEOPLE) await bhStore.reset(p); BHS=bhNew(bhUser); toast("Testgegevens gewist."); bhAdmin(); }); }
+
 /* ---------- router ---------- */
 function route(){
   const h=location.hash.slice(1)||"start";
@@ -2992,6 +3244,7 @@ function route(){
   else if(h==="records"){viewRecords();nav="lijsten";}
   else if(h==="platenkast"){viewPlatenkast();nav=h;}
   else if(h==="top2000"){t2Home();nav="top2000";}
+  else if(h==="bohm"){viewBohm();nav="bohm";}
   else if(/^top2000-\d{4}$/.test(h)){t2Edition(+h.slice(8));nav="top2000";}
   else if(h==="top2000-aller-tijden"){t2AllTime();nav="top2000";}
   else if(h==="top2000-artiesten"){t2Artists();nav="top2000";}
