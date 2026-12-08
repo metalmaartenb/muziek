@@ -3021,7 +3021,7 @@ function viewConcerten(){ const C=D.concerts||[];
    Opslag nu: alleen in deze browser (testversie). Later: Supabase (bhStore vervangen), met codes die op de server worden gecontroleerd. */
 const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
 const BH_STEPS=["Swipen","Duels","Top 10","Grens 85–105","Klaar"];
-const BH_PTS={3:"Leuk, zou ik ook op stemmen",2:"Leuk liedje",1:"Tja, ieder zijn eigen keuze"};
+const BH_PTS={3:"Leuk, zou ik ook op kunnen stemmen",2:"Leuk liedje",1:"Tja, ieder zijn eigen keuze"};
 let bhDemo=false, bhUser=null, BHS=null, bhPick=[], bhSongsCache=null;
 try{ bhUser=sessionStorage.getItem("bohm-user")||null; bhDemo=sessionStorage.getItem("bohm-demo")==="1"; }catch(e){}
 const bhReal=()=>((D.bohm&&D.bohm.songs)||[]).length>0;
