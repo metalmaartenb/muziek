@@ -401,6 +401,7 @@ footer .wrap{padding-block:18px 28px;color:var(--faint);font-size:12.5px;display
 .bh-per{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .bh-per span{border:1px solid var(--line);border-radius:999px;padding:2px 7px}
 .bh-per .own{border-color:var(--accent);color:var(--accent)}
+.bh-sealed{margin-top:22px;display:flex;gap:16px;align-items:center;max-width:560px}.bh-sealed p{margin:0}
 .bh-tp{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bh-border .bh-row{grid-template-columns:40px minmax(0,1fr) 36px auto auto}
 .bh-adm .pts{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
@@ -3102,7 +3103,7 @@ function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
       <li><b>De grens.</b> Je bekijkt de nummers op plek 85 tot en met 105 en schuift ze zo dat precies de goede nummers je top 100 halen.</li>
     </ol>
     <p class="muted">Zo tellen jouw punten: plek 1–10 krijgt 10 punten, 11–20 krijgt 9, 21–30 krijgt 8, en zo verder tot plek 91–100 (1 punt). Iedereen deelt dus evenveel punten uit.</p>
-    <p class="muted">Je kunt tussendoor stoppen: je keuzes worden bewaard. Je lijst is geheim; alleen jij ziet hem.</p>
+    <p class="muted">Je kunt tussendoor stoppen: je keuzes worden bewaard. Je lijst is geheim: als hij klaar is, wordt hij niet meer getoond, tot de uitslag.</p>
     <details class="nl-pool"><summary>Jouw ${own.length} ingebrachte nummers</summary><div class="rows">${own.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`)).join("")||'<p class="muted">Nog niet toegevoegd.</p>'}</div></details>
     <div class="nl-actions"><button class="btn" type="button" id="bh-go">Begin met swipen →</button></div>`;
   bhWireBar();
@@ -3142,7 +3143,7 @@ function bhStartDuel(players){ const elo={}; players.forEach(i=>elo[i]=BHS.sw.pt
 function bhApply(order){ const K=32,d={},E_=BHS.duel.elo; order.forEach(i=>d[i]=0);
   for(let a=0;a<order.length;a++) for(let b=a+1;b<order.length;b++){ const x=order[a],y=order[b],ex=1/(1+Math.pow(10,(bhElo(y)-bhElo(x))/400)); d[x]+=K*(1-ex); d[y]-=K*(1-ex); }
   order.forEach(i=>{ E_[i]=Math.round((bhElo(i)+d[i])*10)/10; BHS.duel.games[i]=(BHS.duel.games[i]||0)+1; }); }
-const bhOrder=()=>[...BHS.duel.players].sort((a,b)=>bhElo(b)-bhElo(a));
+const bhOrder=()=>[...BHS.duel.players].sort((a,b)=>bhElo(b)-bhElo(a)||(BHS.sw.pts[b]||0)-(BHS.sw.pts[a]||0));   // gelijk: swipepunten beslissen
 function bhDuel(){ const t=BHS.duel;
   if(t.players.length<3){ return bhDuelDone(); }
   const g=t.groups[t.gi], badge=i=>{ const p=bhPick.indexOf(i); return p>=0?`<span class="nl-badge">${p+1}</span>`:""; };
@@ -3150,7 +3151,7 @@ function bhDuel(){ const t=BHS.duel;
   app.innerHTML=bhBar(`Stap 2 · ronde ${t.round} van ${t.rounds} · groepje ${t.gi+1} van ${t.groups.length} · ${t.players.length} nummers`)+bhHead("Duels","Klik de nummers aan in volgorde van voorkeur: eerst je favoriet, dan de tweede. De derde volgt vanzelf.")+`
     <div class="bh-prog" aria-hidden="true"><i style="width:${Math.round(done/total*100)}%"></i></div>
     <div class="nl-trio">${g.map(i=>bhCard(i,{cls:"pick"+(bhPick.includes(i)?" picked":""),attrs:`data-pick="${i}" role="button" tabindex="0" aria-pressed="${bhPick.includes(i)}"`,badge:badge(i),
-      foot:`<span class="nl-rank">${BHS.sw.pts[i]} punten</span>`})).join("")}</div>
+})).join("")}</div>
     <div class="nl-actions">
       <button class="btn" type="button" id="bh-ok" ${bhPick.length===3?"":"disabled"}>Bevestig volgorde →</button>
       <button class="btn ghost" type="button" id="bh-clear" ${bhPick.length?"":"disabled"}>Opnieuw kiezen</button>
@@ -3208,10 +3209,10 @@ function bhBorder(){ const f=BHS.final, from=Math.min(84,Math.max(0,f.length-21)
   document.getElementById("bh-back").addEventListener("click",()=>{ BHS.stage="top10"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
 
 /* klaar: je eigen (geheime) top 100 */
-function bhDone(){ const f=BHS.final.slice(0,BH_TOP);
-  app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Jouw top 100",`Dit is jouw lijst, ${esc(bhUser)}. Alleen jij ziet hem. Als iedereen klaar is, maakt Maarten er de Böhms top 100 van.`)+`
-    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-edit">Grens 85–105 nog aanpassen</button></div>
-    <div class="rows" style="margin-top:12px">${f.map((i,k)=>(k%10?"":`<div class="rc-cut">Plek ${k+1}–${Math.min(k+10,f.length)} · ${bhTier(k+1)} ${bhTier(k+1)===1?"punt":"punten"}</div>`)+bhRow(i,`<span class="pos">${k+1}</span>`)).join("")}</div>`;
+function bhDone(){ const n=Math.min(BHS.final.length,BH_TOP);   // de lijst zelf blijft geheim (Maarten, 9 dec 2026)
+  app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Klaar!",`Dank je wel, ${esc(bhUser)}. Je top ${n} is opgeslagen en blijft nog even geheim, ook hier. Als iedereen klaar is, maakt Maarten er de Böhms top 100 van.`)+`
+    <div class="card bh-sealed"><p><b>${n} nummers</b> op volgorde gezet. De uitslag volgt later.</p></div>
+    <div class="nl-actions"><button class="btn ghost" type="button" id="bh-edit">Grens 85–105 nog aanpassen</button></div>`;
   bhWireBar();
   document.getElementById("bh-edit").addEventListener("click",()=>{ BHS.stage="border"; bhSave(); bhRender(); }); }
 
@@ -3220,14 +3221,15 @@ async function bhAdmin(){ if(bhUser!==BH_ADMIN) return; const all=await bhStore.
   const stat=p=>{ const s=all[p]; if(!s) return "nog niet begonnen";
     return {intro:"ingelogd",swipe:`swipen ${s.sw.i} van ${s.sw.order.length}`,duel:`duels, ronde ${s.duel?s.duel.round:1}`,top10:"kiest top 10",border:"bij de grens 85–105",klaar:"klaar"}[s.stage]||s.stage; };
   const done=BH_PEOPLE.filter(p=>all[p]&&all[p].stage==="klaar"), sc={}, ex={}, per={};
-  songs.forEach((s,i)=>{ sc[i]=BH_OWN_PTS*s.by.length; ex[i]=0; per[i]={}; });            // ingebracht = 12 punten per inbrenger
-  done.forEach(p=>all[p].final.slice(0,BH_TOP).forEach((i,k)=>{ if(songs[i].by.includes(p)) return; sc[i]+=bhTier(k+1); ex[i]+=BH_TOP+1-(k+1); per[i][p]=k+1; }));
-  const fam=songs.map((s,i)=>i).sort((a,b)=>sc[b]-sc[a]||ex[b]-ex[a]).slice(0,BH_TOP);   // gelijk: exacte plekken beslissen
+  const swp={}; songs.forEach((s,i)=>{ sc[i]=BH_OWN_PTS*s.by.length; ex[i]=0; swp[i]=0; per[i]={}; });            // ingebracht = 12 punten per inbrenger
+  done.forEach(p=>{ Object.entries(all[p].sw.pts||{}).forEach(([i,v])=>swp[i]+=v);
+    all[p].final.slice(0,BH_TOP).forEach((i,k)=>{ if(songs[i].by.includes(p)) return; sc[i]+=bhTier(k+1); ex[i]+=BH_TOP+1-(k+1); per[i][p]=k+1; }); });
+  const fam=songs.map((s,i)=>i).sort((a,b)=>sc[b]-sc[a]||ex[b]-ex[a]||swp[b]-swp[a]).slice(0,BH_TOP);   // gelijk: exacte plekken, dan swipepunten
   app.innerHTML=`<div class="eyebrow">Böhms top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
     <p class="lede">Alleen voor jou. ${bhDemo?"In de testversie zie je alleen wat in deze browser is gedaan.":""}</p>
     <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button></div>
     <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><span class="title">${p}</span><small>${bhOwn(p).length} nummers ingebracht</small></span><span class="val">${stat(p)}</span></li>`).join("")}</ol></div>
-      <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt ${BH_OWN_PTS} punten van wie het inbracht (twee inbrengers = ${BH_OWN_PTS*2}). Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10).</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
+      <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt ${BH_OWN_PTS} punten van wie het inbracht (twee inbrengers = ${BH_OWN_PTS*2}). Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10), daarna de swipepunten.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
     <h2 style="margin-top:28px">De Böhms top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
     ${fam.length?`<div class="rows">${fam.map((i,k)=>{ const s=songs[i]; return `<div class="nl-row bh-adm"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)} · ingebracht door ${s.by.join(" en ")}</small></span><span class="bh-per">${BH_PEOPLE.filter(p=>s.by.includes(p)||done.includes(p)).map(p=>s.by.includes(p)?`<span class="own" title="${p} bracht dit in">${p[0]} ★</span>`:`<span title="${p}: plek ${per[i][p]||"–"}">${p[0]} ${per[i][p]||"–"}</span>`).join("")}</span><span class="pts">${sc[i]}</span></div>`; }).join("")}</div>`:'<p class="muted">Nog niemand is klaar.</p>'}
     ${bhDemo?`<div class="nl-actions"><button class="btn ghost sm" type="button" id="bh-wipe">Testgegevens in deze browser wissen</button></div>`:""}`;
