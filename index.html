@@ -3073,7 +3073,7 @@ const bhHead=(t,l)=>`<div class="eyebrow">Böhms top 100${bhDemo?" · testmodus"
 async function viewBohm(){
   if(bhUser){ BHS=(await bhStore.load(bhUser))||bhNew(bhUser); return bhRender(); }
   const real=bhOpen(), miss=BH_PEOPLE.filter(p=>!((D.bohm&&D.bohm.have)||[]).includes(p));
-  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Böhms top 100. Iedereen brengt 35 nummers in en maakt daarna zijn eigen top 100 uit alle nummers van de familie. Wat jij kiest, blijft geheim.")}
+  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Böhms top 100. Iedereen brengt 35 nummers in en maakt daarna een eigen top 100 uit de nummers van de anderen. Wat jij kiest, blijft geheim.")}
     <form class="card bh-form" id="bh-form" autocomplete="off">
       <fieldset><legend>Wie ben je?</legend><div class="bh-names">${BH_PEOPLE.map(p=>`<label class="nl-chip"><input type="radio" name="bh-who" value="${p}"><span>${p}</span></label>`).join("")}</div></fieldset>
       <label class="bh-code">Jouw code <input type="password" id="bh-code" inputmode="text" placeholder="Je persoonlijke code" autocomplete="off"></label>
