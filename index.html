@@ -693,6 +693,24 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 }
 @media (prefers-reduced-motion:reduce){.pk-rec.front{animation:none}}
 
+/* ---------- Familie top 100: kerstsfeer (12 dec 2026) ---------- */
+body.fam-xmas{--accent:#f0c35a;--on-accent:#2b1d05}
+body.fam-xmas::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 8% 0%,rgba(190,40,52,.22),transparent 70%),radial-gradient(55% 45% at 95% 4%,rgba(34,120,74,.22),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(240,195,90,.10),transparent 70%)}
+#fam-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.fam-lights{position:relative;height:34px;margin:-6px 0 14px}
+.fam-lights svg{position:absolute;inset:0;width:100%;height:100%}
+.fam-lights i{position:absolute;top:var(--y);left:var(--x);width:10px;height:15px;margin-left:-5px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:famTwinkle 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.fam-lights i::before{content:"";position:absolute;top:-4px;left:3px;width:4px;height:5px;border-radius:1px;background:#6b6f5e}
+@keyframes famTwinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.45;filter:brightness(.7)}}
+.bh-login{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px;align-items:start}
+.fam-tree{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.fam-tree .tw{animation:famTwinkle 3s ease-in-out infinite}
+.fam-greet{margin-top:18px;color:var(--accent);font-family:var(--display);font-size:22px}
+body.fam-xmas .bh-sealed{border-color:rgba(240,195,90,.35);background:linear-gradient(135deg,rgba(190,40,52,.14),rgba(34,120,74,.14))}
+body.fam-xmas .bh-pt.p3{box-shadow:0 0 0 1px rgba(240,195,90,.5),0 6px 18px rgba(240,195,90,.18)}
+body.fam-xmas .nl-bar{border-color:rgba(240,195,90,.22)}
+@media (max-width:760px){.bh-login{grid-template-columns:minmax(0,1fr);gap:8px}.fam-tree-wrap{order:-1;max-width:150px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.fam-lights i,.fam-tree .tw{animation:none}#fam-snow{display:none}}
 </style>
 
 <header class="top">
@@ -3094,7 +3112,7 @@ function bhLogout(){ if(bhSess){ const tok=bhSess.token; bhSaveQ.then(()=>bhRpc(
   bhSess=null; bhUser=null; BHS=null; try{ localStorage.removeItem("fam-sessie"); sessionStorage.removeItem("bohm-user"); }catch(e){} }
 function bhWireBar(){ const o=document.getElementById("bh-out"); if(o) o.addEventListener("click",()=>{ bhLogout(); viewBohm(); });
   const a=document.getElementById("bh-admin"); if(a) a.addEventListener("click",ev=>{ ev.preventDefault(); bhAdmin(); }); }
-const bhHead=(t,l)=>`<div class="eyebrow">Familie top 100${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">${t}</h1>${l?`<p class="lede">${l}</p>`:""}`;
+const bhHead=(t,l)=>famLights()+`<div class="eyebrow">Familie top 100${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">${t}</h1>${l?`<p class="lede">${l}</p>`:""}`;
 
 /* inloggen */
 async function viewBohm(){
@@ -3104,7 +3122,7 @@ async function viewBohm(){
     catch(e){ if(bhStore.live()){ const exp=[400,401,403].includes(e.status)||e.code==="28000"; bhLogout(); toast(exp?"Je bent uitgelogd. Log opnieuw in.":"Je voortgang kon niet worden opgehaald ("+e.message+")."); return viewBohm(); } BHS=bhNew(bhUser); }
     return bhRender(); }
   const real=bhLiveOK(), miss=BH_PEOPLE.filter(p=>!((D.bohm&&D.bohm.have)||[]).includes(p));
-  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Familie top 100. Iedereen brengt 35 nummers in en maakt daarna een eigen top 100 uit de nummers van de anderen. Wat jij kiest, blijft geheim.")}
+  app.innerHTML=`<div class="bh-login"><div class="bh-login-main">${bhHead("Inloggen","Kerst 2026: samen maken we de Familie top 100. Iedereen brengt 35 nummers in en maakt daarna een eigen top 100 uit de nummers van de anderen. Wat jij kiest, blijft geheim.")}
     <form class="card bh-form" id="bh-form" autocomplete="off">
       <fieldset><legend>Wie ben je?</legend><div class="bh-names">${BH_PEOPLE.map(p=>`<label class="nl-chip"><input type="radio" name="bh-who" value="${p}"><span>${p}</span></label>`).join("")}</div></fieldset>
       <label class="bh-code">Jouw code <input type="password" id="bh-code" inputmode="text" placeholder="Je persoonlijke code" autocomplete="off"></label>
@@ -3112,7 +3130,7 @@ async function viewBohm(){
       <p class="muted bh-note">${real?"Je keuzes worden veilig online bewaard: je kunt op je telefoon beginnen en op de computer verdergaan. Op dit toestel blijf je ingelogd tot je op Uitloggen drukt.":"Testversie: de code wordt hier niet gecontroleerd en je keuzes worden alleen in deze browser bewaard."}</p>
     </form>
     ${real?"":`<div class="note" style="margin-top:18px">${bhOpen()&&IS_CLAUDE?`De echte inlog werkt op de website: <a href="https://metalmaartenb.github.io/muziek/#bohm" target="_blank" rel="noopener">metalmaartenb.github.io/muziek</a>. Hier in Claude kun je alleen de testmodus gebruiken.`:bhReal()?(miss.length?`Nog niet alle lijsten zijn binnen (nog niet: ${miss.join(", ")}). Je kunt het alvast uitproberen met de <b>${bhSongs().length} nummers</b> die er nu zijn; wat je in de testmodus kiest telt later niet mee.`:`Alle ${BH_PEOPLE.length} lijsten zijn binnen: <b>${bhSongs().length} nummers</b>. Tot de echte inlog klaar is, speel je in de testmodus: je keuzes blijven in deze browser en tellen later niet mee.`):`De lijsten van de familie zijn nog niet toegevoegd. Je kunt het alvast uitproberen met <b>172 voorbeeldnummers</b> uit Maartens eigen lijsten.`}
-      <label class="nl-tog" style="margin-top:10px"><input type="checkbox" id="bh-demo" checked><span>Testmodus</span></label></div>`}</div>`;
+      <label class="nl-tog" style="margin-top:10px"><input type="checkbox" id="bh-demo" checked><span>Testmodus</span></label></div>`}</div>${FAM_TREE}</div>`;
   document.getElementById("bh-form").addEventListener("submit",async ev=>{ ev.preventDefault();
     const w=app.querySelector('input[name="bh-who"]:checked'); if(!w){ toast("Kies eerst je naam."); return; }
     if(real){ const code=document.getElementById("bh-code").value.trim(); if(!code){ toast("Vul je code in."); return; }
@@ -3267,6 +3285,7 @@ function bhBorder(){ const f=BHS.final, from=Math.min(84,Math.max(0,f.length-21)
 function bhDone(){ const n=Math.min(BHS.final.length,BH_TOP);   // de lijst zelf blijft geheim (Maarten, 9 dec 2026)
   app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Klaar!",`Dank je wel, ${esc(bhUser)}. Je top ${n} is opgeslagen en blijft nog even geheim, ook hier. Als iedereen klaar is, maakt Maarten er de Familie top 100 van.`)+`
     <div class="card bh-sealed"><p><b>${n} nummers</b> op volgorde gezet. De uitslag volgt later.</p></div>
+    <p class="fam-greet">Fijne feestdagen en alvast veel luisterplezier!</p>
     <div class="nl-actions"><button class="btn ghost" type="button" id="bh-edit">Grens 85–105 nog aanpassen</button></div>`;
   bhWireBar();
   document.getElementById("bh-edit").addEventListener("click",()=>{ BHS.stage="border"; bhSave(); bhRender(); }); }
@@ -3294,9 +3313,48 @@ async function bhAdmin(){ if(!bhIsAdmin()) return; let all; try{ all=await bhSto
     try{ await bhStore.reset(p); toast(`Voortgang van ${p} gewist.`); if(p===bhUser) BHS=bhNew(bhUser); bhAdmin(); }catch(e){ toast("Wissen lukte niet ("+e.message+")."); } }));
   const wp=document.getElementById("bh-wipe"); if(wp) wp.addEventListener("click",async()=>{ for(const p of BH_PEOPLE) await bhStore.reset(p); BHS=bhNew(bhUser); toast("Testgegevens gewist."); bhAdmin(); }); }
 
+
+/* kerstsfeer op de Familie top 100 (12 dec 2026): lichtjes, sneeuw, boom */
+const FAM_BULBS=["#ff4d5e","#f0c35a","#3ddc84","#7cc7ff","#fff2c2"];
+function famLights(){ const n=16; let s="",path="M0 6";
+  for(let k=0;k<n;k++){ const x0=k/n*1000,x1=(k+.5)/n*1000,x2=(k+1)/n*1000; path+=` Q ${x1} 30 ${x2} 6`;
+    s+=`<i style="--x:${((k+.5)/n*100).toFixed(2)}%;--y:${16}px;--c:${FAM_BULBS[k%FAM_BULBS.length]};--d:${(k*0.37%2.6).toFixed(2)}s"></i>`; }
+  return `<div class="fam-lights" aria-hidden="true"><svg viewBox="0 0 1000 34" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#56604f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${s}</div>`; }
+const FAM_TREE=`<div class="fam-tree-wrap" aria-hidden="true"><svg class="fam-tree" viewBox="0 0 230 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="ftg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f9a5e"/><stop offset="1" stop-color="#14512f"/></linearGradient>
+  <radialGradient id="fts"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#f0c35a"/><stop offset="1" stop-color="#f0c35a" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="115" cy="282" rx="96" ry="10" fill="#000" opacity=".35"/>
+  <rect x="103" y="236" width="24" height="30" rx="3" fill="#6b4226"/>
+  <path d="M115 40 L60 120 H85 L40 185 H70 L22 250 H208 L160 185 H190 L145 120 H170 Z" fill="url(#ftg)"/>
+  <path d="M115 40 L60 120 H85 L40 185 H70 L22 250 H115 Z" fill="#000" opacity=".12"/>
+  <path d="M74 112 Q115 132 158 108 M58 178 Q118 204 176 174 M40 242 Q118 270 196 238" fill="none" stroke="#f0c35a" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  <g class="tw"><circle cx="88" cy="128" r="7" fill="#ff4d5e"/><circle cx="140" cy="150" r="7" fill="#7cc7ff"/><circle cx="70" cy="196" r="8" fill="#f0c35a"/><circle cx="160" cy="208" r="8" fill="#ff4d5e"/><circle cx="112" cy="176" r="6" fill="#fff2c2"/><circle cx="52" cy="236" r="8" fill="#7cc7ff"/><circle cx="118" cy="226" r="8" fill="#ff4d5e"/><circle cx="182" cy="240" r="8" fill="#f0c35a"/></g>
+  <g class="tw" style="animation-delay:1.2s"><circle cx="102" cy="98" r="5" fill="#f0c35a"/><circle cx="128" cy="104" r="5" fill="#ff4d5e"/><circle cx="96" cy="152" r="5" fill="#3ddc84"/><circle cx="146" cy="186" r="5" fill="#fff2c2"/></g>
+  <circle cx="115" cy="36" r="30" fill="url(#fts)" opacity=".7"/>
+  <path d="M115 18 l6 13 14 2 -10 10 3 14 -13 -7 -13 7 3 -14 -10 -10 14 -2 z" fill="#f0c35a" stroke="#fff2c2" stroke-width="1"/>
+  <rect x="34" y="250" width="44" height="34" rx="3" fill="#be2834"/><rect x="52" y="250" width="8" height="34" fill="#f0c35a"/><path d="M56 250 q-12 -14 -16 0 M56 250 q12 -14 16 0" fill="none" stroke="#f0c35a" stroke-width="3"/>
+  <rect x="150" y="258" width="50" height="26" rx="3" fill="#22784a"/><rect x="171" y="258" width="8" height="26" fill="#fff2c2"/><path d="M175 258 q-11 -12 -15 0 M175 258 q11 -12 15 0" fill="none" stroke="#fff2c2" stroke-width="3"/>
+  <rect x="88" y="264" width="34" height="20" rx="3" fill="#f0c35a"/><rect x="102" y="264" width="6" height="20" fill="#be2834"/>
+</svg></div>`;
+let famSnowRaf=0;
+function famSnow(on){ let c=document.getElementById("fam-snow");
+  if(!on||matchMedia("(prefers-reduced-motion: reduce)").matches){ cancelAnimationFrame(famSnowRaf); famSnowRaf=0; if(c) c.remove(); return; }
+  if(c) return; c=document.createElement("canvas"); c.id="fam-snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
+  const g=c.getContext("2d"); let W=0,H=0,fl=[];
+  const size=()=>{ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; g.setTransform(d,0,0,d,0,0);
+    const n=Math.min(90,Math.round(W*H/18000)); while(fl.length<n) fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:.25+Math.random()*.7,s:Math.random()*6.28,a:.35+Math.random()*.5}); fl.length=n; };
+  size(); addEventListener("resize",size);
+  const step=()=>{ if(!document.getElementById("fam-snow")) return; g.clearRect(0,0,W,H);
+    for(const f of fl){ f.y+=f.v; f.s+=.01; f.x+=Math.sin(f.s)*.3; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; }
+      g.beginPath(); g.arc(f.x,f.y,f.r,0,6.283); g.fillStyle=`rgba(255,255,255,${f.a})`; g.fill(); }
+    famSnowRaf=requestAnimationFrame(step); };
+  step(); }
+function famXmas(on){ document.body.classList.toggle("fam-xmas",on); famSnow(on); }
+
 /* ---------- router ---------- */
 function route(){
   const h=location.hash.slice(1)||"start";
+  famXmas(h==="bohm");
   let nav="start";
   if(h.startsWith("lijst-")) {viewEdition(+h.slice(6)-1); nav="lijsten";}
   else if(h==="lijsten"){viewLijsten();nav="lijsten";}
