@@ -3018,12 +3018,12 @@ function viewConcerten(){ const C=D.concerts||[];
   draw(); }
 
 /* ---------- Böhms top 100 (8 dec 2026) ----------
-   Familielijst: Brenda, Joost, Daniel, Lars en Maarten brengen elk 35 nummers in (D.bohm.songs, later toegevoegd).
+   Familielijst: Brenda, Joost, Daniel, Lars, Aysim, Rosie en Maarten (Aysim en Rosie erbij 12 dec 2026) brengen elk 35 nummers in (D.bohm.songs, later toegevoegd).
    Iedereen logt in met naam + eigen code en maakt zijn EIGEN top 100 uit alle nummers, in vier stappen:
    1 swipen (3/2/1 punt) · 2 duels per drie (alleen 2 en 3 punten) · 3 top 10 uit je hoogste 25 · 4 grens 85–105.
    Wat iemand kiest is geheim: je ziet alleen je eigen keuzes; wie welk nummer inbracht zie je niet. Maarten (beheer) ziet alles.
    Opslag nu: alleen in deze browser (testversie). Later: Supabase (bhStore vervangen), met codes die op de server worden gecontroleerd. */
-const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
+const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Aysim","Rosie","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
 const BH_OWN_PTS=12, bhTier=pos=>pos>=1&&pos<=BH_TOP?11-Math.ceil(pos/10):0;   // eigen nummer 12 pt; plek 1–10 = 10 … 91–100 = 1 (Maarten, 9 dec 2026)
 const BH_STEPS=["Swipen","Duels","Top 10","Grens 85–105","Klaar"];
 const BH_PTS={3:"Leuk, zou ik ook op kunnen stemmen",2:"Prima liedje",1:"Tja, ieder zijn eigen keuze"};
