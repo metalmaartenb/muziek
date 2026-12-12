@@ -369,7 +369,7 @@ footer .wrap{padding-block:18px 28px;color:var(--faint);font-size:12.5px;display
   .artsongs{padding-left:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* ---------- Böhms top 100 ---------- */
+/* ---------- Familie top 100 ---------- */
 .bh-login{max-width:620px}
 .bh-form{margin-top:22px;display:grid;gap:18px}
 .bh-form fieldset{border:0;margin:0;padding:0}
@@ -705,7 +705,7 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
       <a href="#concerten" data-nav="concerten">Concerten</a>
       <a href="#spotify" data-nav="spotify" title="Spotify-jaarlijsten">Spotify</a>
       <a href="#top2000" data-nav="top2000" title="NPO Radio 2 Top 2000">Top 2000</a>
-      <a href="#bohm" data-nav="bohm" title="De familielijst">Böhms top 100</a>
+      <a href="#bohm" data-nav="bohm" title="De familielijst">Familie top 100</a>
     </nav>
     <button class="mic-btn" id="mic-btn" type="button" aria-label="Wat hoor ik? Laat een nummer herkennen" title="Wat hoor ik?">🎤<span> Wat hoor ik?</span></button>
   </div>
@@ -3017,16 +3017,16 @@ function viewConcerten(){ const C=D.concerts||[];
   app.querySelectorAll("a[data-coq]").forEach(a=>{ if(a.getAttribute("href")==="#concerten") a.addEventListener("click",e=>{ e.preventDefault(); coQ=a.dataset.coq; document.getElementById("coq").value=coQ; draw(); document.getElementById("coq").scrollIntoView({block:"center"}); }); });
   draw(); }
 
-/* ---------- Böhms top 100 (8 dec 2026) ----------
-   Familielijst: Brenda, Joost, Daniel, Lars, Aysim, Rosie en Maarten (Aysim en Rosie erbij 12 dec 2026) brengen elk 35 nummers in (D.bohm.songs, later toegevoegd).
+/* ---------- Familie top 100 (8 dec 2026) ----------
+   Familielijst: Brenda, Joost, Daniel, Lars, Aysim, Rosie, Mirjam en Maarten (Aysim, Rosie en Mirjam erbij 12 dec 2026) brengen elk 35 nummers in (D.bohm.songs, later toegevoegd).
    Iedereen logt in met naam + eigen code en maakt zijn EIGEN top 100 uit alle nummers, in vier stappen:
    1 swipen (3/2/1 punt) · 2 duels per drie (alleen 2 en 3 punten) · 3 top 10 uit je hoogste 25 · 4 grens 85–105.
    Wat iemand kiest is geheim: je ziet alleen je eigen keuzes; wie welk nummer inbracht zie je niet. Maarten (beheer) ziet alles.
    Opslag nu: alleen in deze browser (testversie). Later: Supabase (bhStore vervangen), met codes die op de server worden gecontroleerd. */
-const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Aysim","Rosie","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
+const BH_PEOPLE=["Brenda","Joost","Daniel","Lars","Aysim","Rosie","Mirjam","Maarten"], BH_ADMIN="Maarten", BH_TOP=100, BH_DUEL_ROUNDS=3;
 const BH_OWN_PTS=12, bhTier=pos=>pos>=1&&pos<=BH_TOP?11-Math.ceil(pos/10):0;   // eigen nummer 12 pt; plek 1–10 = 10 … 91–100 = 1 (Maarten, 9 dec 2026)
 const BH_STEPS=["Eigen 35","Swipen","Duels","Top 10","Grens 85–105","Klaar"];
-const BH_OWN_TIERS=[[10,14],[21,12],[35,10]];   // eigen top 35 gerangschikt (Maarten, 12 dec 2026): plek 1–10 = 14, 11–21 = 12, 22–35 = 10; niet gerangschikt = 12 per nummer
+const BH_OWN_TIERS=[[10,14],[25,12],[35,10]];   // eigen top 35 gerangschikt (Maarten, 12 dec 2026): plek 1–10 = 14, 11–25 = 12, 26–35 = 10 = 420, gelijk aan niet gerangschikt (35 × 12)
 const bhOwnTier=pos=>{ for(const [hi,p] of BH_OWN_TIERS) if(pos<=hi) return p; return BH_OWN_TIERS[BH_OWN_TIERS.length-1][1]; };
 const bhOwnPts=(st,i)=>{ if(st&&st.own&&st.own.mode==="rank"){ const k=st.own.order.indexOf(i); if(k>=0) return bhOwnTier(k+1); } return BH_OWN_PTS; };
 const BH_PTS={3:"Ook één van mijn favorieten",2:"Leuk liedje",1:"Iedereen zijn eigen muzieksmaak"};
@@ -3071,13 +3071,13 @@ function bhBar(progress){ const si={intro:-1,own:0,swipe:1,duel:2,top10:3,border
       ${bhUser===BH_ADMIN?`<a class="btn ghost sm" href="#bohm" id="bh-admin">Beheer</a>`:""}<button class="btn ghost sm" type="button" id="bh-out">Uitloggen</button></div></div>`; }
 function bhWireBar(){ const o=document.getElementById("bh-out"); if(o) o.addEventListener("click",()=>{ bhUser=null; BHS=null; try{ sessionStorage.removeItem("bohm-user"); }catch(e){} viewBohm(); });
   const a=document.getElementById("bh-admin"); if(a) a.addEventListener("click",ev=>{ ev.preventDefault(); bhAdmin(); }); }
-const bhHead=(t,l)=>`<div class="eyebrow">Böhms top 100${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">${t}</h1>${l?`<p class="lede">${l}</p>`:""}`;
+const bhHead=(t,l)=>`<div class="eyebrow">Familie top 100${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">${t}</h1>${l?`<p class="lede">${l}</p>`:""}`;
 
 /* inloggen */
 async function viewBohm(){
   if(bhUser){ BHS=(await bhStore.load(bhUser))||bhNew(bhUser); return bhRender(); }
   const real=bhOpen(), miss=BH_PEOPLE.filter(p=>!((D.bohm&&D.bohm.have)||[]).includes(p));
-  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Böhms top 100. Iedereen brengt 35 nummers in en maakt daarna een eigen top 100 uit de nummers van de anderen. Wat jij kiest, blijft geheim.")}
+  app.innerHTML=`<div class="bh-login">${bhHead("Inloggen","Samen maken we de Familie top 100. Iedereen brengt 35 nummers in en maakt daarna een eigen top 100 uit de nummers van de anderen. Wat jij kiest, blijft geheim.")}
     <form class="card bh-form" id="bh-form" autocomplete="off">
       <fieldset><legend>Wie ben je?</legend><div class="bh-names">${BH_PEOPLE.map(p=>`<label class="nl-chip"><input type="radio" name="bh-who" value="${p}"><span>${p}</span></label>`).join("")}</div></fieldset>
       <label class="bh-code">Jouw code <input type="password" id="bh-code" inputmode="text" placeholder="Je persoonlijke code" autocomplete="off"></label>
@@ -3100,7 +3100,7 @@ function bhRender(){ const st=BHS.stage;
 function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
   app.innerHTML=bhBar(`Welkom, ${esc(bhUser)}`)+bhHead(`Hoi ${esc(bhUser)}!`,`Er doen ${n} nummers mee. Jouw eigen ${own.length} nummers krijgen van jou punten; daarna maak je je top 100 alleen uit de ${n-own.length} nummers van de anderen. Zo gaat het:`)+`
     <ol class="bh-how">
-      <li><b>Je eigen 35.</b> Je kunt ze eerst op volgorde zetten: plek 1–10 krijgt dan ${bhOwnTier(1)} punten, 11–21 krijgt ${bhOwnTier(11)} en 22–35 krijgt ${bhOwnTier(35)}. Of je slaat dit over: dan krijgen al je 35 nummers ${BH_OWN_PTS} punten.</li>
+      <li><b>Je eigen 35.</b> Je kunt ze eerst op volgorde zetten: plek 1–10 krijgt dan ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}. Samen is dat evenveel als zonder rangschikken. Of je slaat dit over: dan krijgen al je 35 nummers ${BH_OWN_PTS} punten.</li>
       <li><b>Swipen.</b> Je krijgt de ${n-own.length} nummers van de anderen één voor één en geeft 3, 2 of 1 punt: <i>${BH_PTS[3]}</i> (3), <i>${BH_PTS[2]}</i> (2) of <i>${BH_PTS[1]}</i> (1). Nummers die jij zelf ook inbracht, komen niet langs. Wie welk nummer inbracht, zie je niet.</li>
       <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Alleen nummers met 2 of 3 punten doen mee. <b>Nummers waaraan je 1 punt gaf, vallen automatisch af</b>: ze komen niet meer terug en staan niet in je top 100.</li>
       <li><b>Je top 10.</b> Uit je hoogste 25 kies je je top 10 en schuif je ze op volgorde.</li>
@@ -3118,7 +3118,7 @@ function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
 function bhOwnRank(){ const o=BHS.own.order, n=o.length;
   const rows=o.map((i,k)=>{ const head=(k===0||bhOwnTier(k)!==bhOwnTier(k+1))?`<div class="rc-cut">Plek ${k+1}–${Math.min(n,BH_OWN_TIERS.find(x=>k+1<=x[0])[0])} · ${bhOwnTier(k+1)} punten</div>`:"";
     return head+bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><button type="button" class="ar" data-top="${k}" ${k?"":"disabled"} aria-label="Helemaal bovenaan">⤒</button><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<n-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`); }).join("");
-  app.innerHTML=bhBar("Je eigen 35 op volgorde")+bhHead("Jouw top 35",`Zet je eigen nummers op volgorde met de pijltjes. Plek 1–10 krijgt ${bhOwnTier(1)} punten, 11–21 krijgt ${bhOwnTier(11)} en 22–35 krijgt ${bhOwnTier(35)}.`)+`
+  app.innerHTML=bhBar("Je eigen 35 op volgorde")+bhHead("Jouw top 35",`Zet je eigen nummers op volgorde met de pijltjes. Plek 1–10 krijgt ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}.`)+`
     <div class="rows bh-own">${rows}</div>
     <div class="nl-actions"><button class="btn" type="button" id="bh-go">Volgorde vastzetten, door naar swipen →</button><button class="btn ghost" type="button" id="bh-flat">Toch niet rangschikken (alle ${BH_OWN_PTS} punten)</button></div>`;
   bhWireBar();
@@ -3230,7 +3230,7 @@ function bhBorder(){ const f=BHS.final, from=Math.min(84,Math.max(0,f.length-21)
 
 /* klaar: je eigen (geheime) top 100 */
 function bhDone(){ const n=Math.min(BHS.final.length,BH_TOP);   // de lijst zelf blijft geheim (Maarten, 9 dec 2026)
-  app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Klaar!",`Dank je wel, ${esc(bhUser)}. Je top ${n} is opgeslagen en blijft nog even geheim, ook hier. Als iedereen klaar is, maakt Maarten er de Böhms top 100 van.`)+`
+  app.innerHTML=bhBar("Klaar · je top 100 is opgeslagen")+bhHead("Klaar!",`Dank je wel, ${esc(bhUser)}. Je top ${n} is opgeslagen en blijft nog even geheim, ook hier. Als iedereen klaar is, maakt Maarten er de Familie top 100 van.`)+`
     <div class="card bh-sealed"><p><b>${n} nummers</b> op volgorde gezet. De uitslag volgt later.</p></div>
     <div class="nl-actions"><button class="btn ghost" type="button" id="bh-edit">Grens 85–105 nog aanpassen</button></div>`;
   bhWireBar();
@@ -3245,12 +3245,12 @@ async function bhAdmin(){ if(bhUser!==BH_ADMIN) return; const all=await bhStore.
   done.forEach(p=>{ Object.entries(all[p].sw.pts||{}).forEach(([i,v])=>swp[i]+=v);
     all[p].final.slice(0,BH_TOP).forEach((i,k)=>{ if(songs[i].by.includes(p)) return; sc[i]+=bhTier(k+1); ex[i]+=BH_TOP+1-(k+1); per[i][p]=k+1; }); });
   const fam=songs.map((s,i)=>i).sort((a,b)=>sc[b]-sc[a]||ex[b]-ex[a]||swp[b]-swp[a]).slice(0,BH_TOP);   // gelijk: exacte plekken, dan swipepunten
-  app.innerHTML=`<div class="eyebrow">Böhms top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
+  app.innerHTML=`<div class="eyebrow">Familie top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
     <p class="lede">Alleen voor jou. ${bhDemo?"In de testversie zie je alleen wat in deze browser is gedaan.":""}</p>
     <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button></div>
     <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><span class="title">${p}</span><small>${bhOwn(p).length} nummers ingebracht</small></span><span class="val">${stat(p)}</span></li>`).join("")}</ol></div>
-      <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt punten van wie het inbracht: ${BH_OWN_PTS}, of als die zijn 35 rangschikte ${bhOwnTier(1)} (plek 1–10), ${bhOwnTier(11)} (11–21) of ${bhOwnTier(35)} (22–35). Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10), daarna de swipepunten.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
-    <h2 style="margin-top:28px">De Böhms top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
+      <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt punten van wie het inbracht: ${BH_OWN_PTS}, of als die zijn 35 rangschikte ${bhOwnTier(1)} (plek 1–10), ${bhOwnTier(11)} (11–25) of ${bhOwnTier(35)} (26–35); samen altijd 420. Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10), daarna de swipepunten.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
+    <h2 style="margin-top:28px">De Familie top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
     ${fam.length?`<div class="rows">${fam.map((i,k)=>{ const s=songs[i]; return `<div class="nl-row bh-adm"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)} · ingebracht door ${s.by.join(" en ")}</small></span><span class="bh-per">${BH_PEOPLE.filter(p=>s.by.includes(p)||done.includes(p)).map(p=>s.by.includes(p)?`<span class="own" title="${p} bracht dit in">${p[0]} ★${bhOwnPts(all[p],i)}</span>`:`<span title="${p}: plek ${per[i][p]||"–"}">${p[0]} ${per[i][p]||"–"}</span>`).join("")}</span><span class="pts">${sc[i]}</span></div>`; }).join("")}</div>`:'<p class="muted">Nog niemand is klaar.</p>'}
     ${bhDemo?`<div class="nl-actions"><button class="btn ghost sm" type="button" id="bh-wipe">Testgegevens in deze browser wissen</button></div>`:""}`;
   document.getElementById("bh-mine").addEventListener("click",()=>bhRender());
