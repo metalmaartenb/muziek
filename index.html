@@ -701,6 +701,9 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 @media (max-width:640px){.bh-al{grid-template-columns:32px minmax(0,1fr) 36px}.bh-al .bh-per{grid-column:2/4;justify-content:flex-start}}
 .bh-pname{background:none;border:0;padding:0;font:inherit;color:var(--fg);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;text-align:left;min-height:32px}
 .bh-pname:hover,.bh-pname:focus-visible{color:var(--accent);outline:none}
+.bh-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent)}
+.bh-grip:active{cursor:grabbing}
+.nl-row.bh-dragging{position:relative;z-index:5;background:var(--surface-2);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:10px;cursor:grabbing}
 /* ---------- Familie top 100: kerstsfeer (12 dec 2026) ---------- */
 body.fam-xmas{--accent:#f0c35a;--on-accent:#2b1d05}
 body.fam-xmas::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 8% 0%,rgba(190,40,52,.22),transparent 70%),radial-gradient(55% 45% at 95% 4%,rgba(34,120,74,.22),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(240,195,90,.10),transparent 70%)}
@@ -3175,15 +3178,37 @@ function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
   document.getElementById("bh-rank").addEventListener("click",()=>{ if(!BHS.own||!BHS.own.order) BHS.own={mode:"draft",order:own.slice()}; BHS.stage="own"; bhSave(); bhRender(); window.scrollTo(0,0); });
   document.getElementById("bh-go").addEventListener("click",()=>{ BHS.own={mode:"flat"}; BHS.stage="swipe"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
 
+
+/* slepen om te herschikken (Maarten, 12 dec 2026): pak ⠿ vast; werkt met muis en vinger. onMove(van, naar) krijgt posities in de lijst */
+function bhDrag(box,onMove){ if(!box) return;
+  box.querySelectorAll("[data-drag]").forEach(h=>h.addEventListener("pointerdown",ev=>{
+    if(ev.button>0) return; ev.preventDefault();
+    const rows=[...box.querySelectorAll(".nl-row[data-k]")], row=h.closest(".nl-row"), from=rows.indexOf(row); if(from<0) return;
+    const sy0=window.scrollY, startY=ev.clientY+sy0, mids=rows.map(r=>{ const b=r.getBoundingClientRect(); return b.top+sy0+b.height/2; }), hh=row.getBoundingClientRect().height;
+    let to=from, cy=ev.clientY, raf=0, live=true;
+    row.classList.add("bh-dragging"); rows.forEach(r=>{ if(r!==row) r.style.transition="transform .15s"; });
+    try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+    const paint=()=>{ const y=cy+window.scrollY; row.style.transform=`translateY(${y-startY}px)`;
+      let n=0; mids.forEach((m,j)=>{ if(j!==from&&m<y) n++; }); to=n;
+      rows.forEach((r,j)=>{ if(j===from) return; r.style.transform=(from<to&&j>from&&j<=to)?`translateY(${-hh}px)`:(to<from&&j>=to&&j<from)?`translateY(${hh}px)`:""; }); };
+    const topEdge=Math.max(0,...[...document.querySelectorAll(".nl-bar, header")].map(e=>{ const r=e.getBoundingClientRect(); return getComputedStyle(e).position==="sticky"||getComputedStyle(e).position==="fixed"?r.bottom:0; }));
+    const tick=()=>{ if(!live) return; const m=44; if(cy<topEdge+m) window.scrollBy(0,-Math.ceil((topEdge+m-cy)/6)); else if(cy>innerHeight-m) window.scrollBy(0,Math.ceil((cy-innerHeight+m)/6)); paint(); raf=requestAnimationFrame(tick); };
+    const move=e=>{ cy=e.clientY; };
+    const end=()=>{ live=false; cancelAnimationFrame(raf); h.removeEventListener("pointermove",move); h.removeEventListener("pointerup",end); h.removeEventListener("pointercancel",end);
+      rows.forEach(r=>{ r.style.transform=""; r.style.transition=""; }); row.classList.remove("bh-dragging"); if(to!==from) onMove(from,to); };
+    h.addEventListener("pointermove",move); h.addEventListener("pointerup",end); h.addEventListener("pointercancel",end); raf=requestAnimationFrame(tick); })); }
+const bhMoveArr=(a,f,t)=>{ a.splice(t,0,a.splice(f,1)[0]); };
+
 /* stap 0: je eigen 35 op volgorde (optioneel) */
 function bhOwnRank(){ const o=BHS.own.order, n=o.length;
   const rows=o.map((i,k)=>{ const head=(k===0||bhOwnTier(k)!==bhOwnTier(k+1))?`<div class="rc-cut">Plek ${k+1}–${Math.min(n,BH_OWN_TIERS.find(x=>k+1<=x[0])[0])} · ${bhOwnTier(k+1)} punten</div>`:"";
-    return head+bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><button type="button" class="ar" data-top="${k}" ${k?"":"disabled"} aria-label="Helemaal bovenaan">⤒</button><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<n-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`); }).join("");
-  app.innerHTML=bhBar("Je eigen 35 op volgorde")+bhHead("Jouw top 35",`Zet je eigen nummers op volgorde met de pijltjes. Plek 1–10 krijgt ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}.`)+`
+    return head+bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><span class="ar bh-grip" data-drag title="Sleep naar de juiste plek" aria-hidden="true">⠿</span><button type="button" class="ar" data-top="${k}" ${k?"":"disabled"} aria-label="Helemaal bovenaan">⤒</button><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<n-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`).replace('<div class="nl-row',`<div data-k="${k}" class="nl-row`); }).join("");
+  app.innerHTML=bhBar("Je eigen 35 op volgorde")+bhHead("Jouw top 35",`Zet je eigen nummers op volgorde: sleep ze met ⠿ of gebruik de pijltjes. Plek 1–10 krijgt ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}.`)+`
     <div class="rows bh-own">${rows}</div>
     <div class="nl-actions"><button class="btn" type="button" id="bh-go">Volgorde vastzetten, door naar swipen →</button><button class="btn ghost" type="button" id="bh-flat">Toch niet rangschikken (alle ${BH_OWN_PTS} punten)</button></div>`;
   bhWireBar();
   const re=()=>{ bhSave(); const y=window.scrollY; bhOwnRank(); window.scrollTo(0,y); };
+  bhDrag(app.querySelector(".bh-own"),(a,b)=>{ bhMoveArr(o,a,b); re(); });
   app.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.top; o.unshift(o.splice(k,1)[0]); re(); }));
   app.querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.up; [o[k-1],o[k]]=[o[k],o[k-1]]; re(); }));
   app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.down; [o[k+1],o[k]]=[o[k],o[k+1]]; re(); }));
@@ -3257,17 +3282,18 @@ function bhDuelDone(){ BHS.rank=bhOrder(); BHS.top10=[]; BHS.stage="top10"; bhSa
 
 /* stap 3: top 10 uit je hoogste 25 */
 function bhTop10(){ const cand=BHS.rank.slice(0,25), sel=BHS.top10;
-  app.innerHTML=bhBar(`Stap 3 · <b>${sel.length}</b> van 10 gekozen`)+bhHead("Jouw top 10","Hieronder staan je 25 hoogste nummers uit de duels. Kies er 10 en zet ze met de pijltjes op volgorde.")+`
+  app.innerHTML=bhBar(`Stap 3 · <b>${sel.length}</b> van 10 gekozen`)+bhHead("Jouw top 10","Hieronder staan je 25 hoogste nummers uit de duels. Kies er 10 en zet ze op volgorde: sleep met ⠿ of gebruik de pijltjes.")+`
     <div class="nl-two">
       <section><h2>Je hoogste 25</h2><div class="rows">${cand.map((i,k)=>{ const on=sel.includes(i);
         return bhRow(i,`<span class="pos">${k+1}</span>`,`<button type="button" class="btn ${on?"":"ghost "}sm" data-t10="${i}" ${!on&&sel.length>=10?"disabled":""}>${on?"✓ gekozen":"Kies"}</button>`); }).join("")}</div></section>
-      <section><h2>Jouw top 10</h2><div class="rows">${sel.length?sel.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<sel.length-1?"":"disabled"} aria-label="Omlaag">▼</button><button type="button" class="ar" data-rm="${i}" aria-label="Weghalen">×</button></span>`)).join(""):'<p class="muted">Kies links je 10 favorieten.</p>'}</div>
+      <section><h2>Jouw top 10</h2><div class="rows bh-t10">${sel.length?sel.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`,`<span class="nl-arrows"><span class="ar bh-grip" data-drag title="Sleep naar de juiste plek" aria-hidden="true">⠿</span><button type="button" class="ar" data-up="${k}" ${k?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<sel.length-1?"":"disabled"} aria-label="Omlaag">▼</button><button type="button" class="ar" data-rm="${i}" aria-label="Weghalen">×</button></span>`).replace('<div class="nl-row',`<div data-k="${k}" class="nl-row`)).join(""):'<p class="muted">Kies links je 10 favorieten.</p>'}</div>
         <div class="nl-actions"><button class="btn" type="button" id="bh-go" ${sel.length===10?"":"disabled"}>Top 10 vastzetten →</button></div></section>
     </div>`;
   bhWireBar();
   const re=()=>{ bhSave(); const y=window.scrollY; bhTop10(); window.scrollTo(0,y); };
   app.querySelectorAll("[data-t10]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.t10; const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else if(sel.length<10) sel.push(i); re(); }));
   app.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ sel.splice(sel.indexOf(+b.dataset.rm),1); re(); }));
+  bhDrag(app.querySelector(".bh-t10"),(a,b)=>{ bhMoveArr(sel,a,b); re(); });
   app.querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.up; [sel[k-1],sel[k]]=[sel[k],sel[k-1]]; re(); }));
   app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.down; [sel[k+1],sel[k]]=[sel[k],sel[k+1]]; re(); }));
   document.getElementById("bh-go").addEventListener("click",()=>{
@@ -3278,12 +3304,13 @@ function bhTop10(){ const cand=BHS.rank.slice(0,25), sel=BHS.top10;
 /* stap 4: de grens, plek 85 t/m 105 */
 function bhBorder(){ const f=BHS.final, from=Math.min(84,Math.max(0,f.length-21)), to=Math.min(f.length,105);
   const rows=[]; for(let k=from;k<to;k++){ if(k===BH_TOP) rows.push(`<div class="rc-cut">Hier eindigt je top 100</div>`);
-    rows.push(bhRow(f[k],`<span class="pos">${k+1}</span>`,`<span class="bh-tp">${bhTier(k+1)} pt</span><span class="nl-arrows"><button type="button" class="ar" data-up="${k}" ${k>from?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<to-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`).replace('nl-row bh-row',`nl-row bh-row${k>=BH_TOP?" rc-out":""}`)); }
-  app.innerHTML=bhBar(`Stap 4 · plek ${from+1} tot en met ${to}`)+bhHead("De grens",f.length>BH_TOP?"Welke nummers halen nét wel je top 100 en welke nét niet? Schuif ze met de pijltjes. Alles boven de streep staat in je lijst.":`Je lijst telt ${f.length} nummers (de nummers met 1 punt zijn afgevallen). Schuif de onderste nog op de goede plek.`)+`
+    rows.push(bhRow(f[k],`<span class="pos">${k+1}</span>`,`<span class="bh-tp">${bhTier(k+1)} pt</span><span class="nl-arrows"><span class="ar bh-grip" data-drag title="Sleep naar de juiste plek" aria-hidden="true">⠿</span><button type="button" class="ar" data-up="${k}" ${k>from?"":"disabled"} aria-label="Omhoog">▲</button><button type="button" class="ar" data-down="${k}" ${k<to-1?"":"disabled"} aria-label="Omlaag">▼</button></span>`).replace('nl-row bh-row',`nl-row bh-row${k>=BH_TOP?" rc-out":""}`).replace('<div class="nl-row',`<div data-k="${k}" class="nl-row`)); }
+  app.innerHTML=bhBar(`Stap 4 · plek ${from+1} tot en met ${to}`)+bhHead("De grens",f.length>BH_TOP?"Welke nummers halen nét wel je top 100 en welke nét niet? Sleep ze met ⠿ of gebruik de pijltjes. Alles boven de streep staat in je lijst.":`Je lijst telt ${f.length} nummers (de nummers met 1 punt zijn afgevallen). Schuif de onderste nog op de goede plek.`)+`
     <div class="rows bh-border">${rows.join("")}</div>
     <div class="nl-actions"><button class="btn" type="button" id="bh-go">Mijn top 100 is klaar →</button><button class="btn ghost" type="button" id="bh-back">Terug naar mijn top 10</button></div>`;
   bhWireBar();
   const re=()=>{ bhSave(); const y=window.scrollY; bhBorder(); window.scrollTo(0,y); };
+  bhDrag(app.querySelector(".bh-border"),(a,b)=>{ bhMoveArr(f,from+a,from+b); re(); });
   app.querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.up; [f[k-1],f[k]]=[f[k],f[k-1]]; re(); }));
   app.querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>{ const k=+b.dataset.down; [f[k+1],f[k]]=[f[k],f[k+1]]; re(); }));
   document.getElementById("bh-go").addEventListener("click",()=>{ BHS.stage="klaar"; BHS.done=new Date().toISOString(); bhSave(); bhRender(); window.scrollTo(0,0); });
