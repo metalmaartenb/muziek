@@ -693,6 +693,12 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 }
 @media (prefers-reduced-motion:reduce){.pk-rec.front{animation:none}}
 
+.bh-al-tools{display:grid;gap:12px;margin:16px 0 4px}
+.bh-al-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bh-al-row input,.bh-al-row select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--fg);font:inherit;font-size:16px;min-height:44px}
+.bh-al-row input{flex:1 1 220px}
+.bh-al{grid-template-columns:40px minmax(0,1fr) 36px auto}
+@media (max-width:640px){.bh-al{grid-template-columns:32px minmax(0,1fr) 36px}.bh-al .bh-per{grid-column:2/4;justify-content:flex-start}}
 /* ---------- Familie top 100: kerstsfeer (12 dec 2026) ---------- */
 body.fam-xmas{--accent:#f0c35a;--on-accent:#2b1d05}
 body.fam-xmas::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 8% 0%,rgba(190,40,52,.22),transparent 70%),radial-gradient(55% 45% at 95% 4%,rgba(34,120,74,.22),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(240,195,90,.10),transparent 70%)}
@@ -3301,18 +3307,45 @@ async function bhAdmin(){ if(!bhIsAdmin()) return; let all; try{ all=await bhSto
   const fam=songs.map((s,i)=>i).sort((a,b)=>sc[b]-sc[a]||ex[b]-ex[a]||swp[b]-swp[a]).slice(0,BH_TOP);   // gelijk: exacte plekken, dan swipepunten
   app.innerHTML=`<div class="eyebrow">Familie top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
     <p class="lede">Alleen voor jou. ${bhDemo?"In de testversie zie je alleen wat in deze browser is gedaan.":""}</p>
-    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button></div>
+    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button><button class="btn ghost" type="button" id="bh-allsongs">Alle ingebrachte nummers (${bhSongs().length})</button></div>
     <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><span class="title">${p}</span><small>${bhOwn(p).length} nummers ingebracht${all[p]&&all[p].updated?` · laatst bezig ${new Date(all[p].updated).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="val">${stat(p)}${all[p]?` <button type="button" class="btn ghost sm bh-rs" data-reset="${p}">Wissen</button>`:""}</span></li>`).join("")}</ol></div>
       <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt punten van wie het inbracht: ${BH_OWN_PTS}, of als die zijn 35 rangschikte ${bhOwnTier(1)} (plek 1–10), ${bhOwnTier(11)} (11–25) of ${bhOwnTier(35)} (26–35); samen altijd 420. Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10), daarna de swipepunten.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
     <h2 style="margin-top:28px">De Familie top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
     ${fam.length?`<div class="rows">${fam.map((i,k)=>{ const s=songs[i]; return `<div class="nl-row bh-adm"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)} · ingebracht door ${s.by.join(" en ")}</small></span><span class="bh-per">${BH_PEOPLE.filter(p=>s.by.includes(p)||done.includes(p)).map(p=>s.by.includes(p)?`<span class="own" title="${p} bracht dit in">${bhIni(p)} ★${bhOwnPts(all[p],i)}</span>`:`<span title="${p}: plek ${per[i][p]||"–"}">${bhIni(p)} ${per[i][p]||"–"}</span>`).join("")}</span><span class="pts">${sc[i]}</span></div>`; }).join("")}</div>`:'<p class="muted">Nog niemand is klaar.</p>'}
     ${bhDemo?`<div class="nl-actions"><button class="btn ghost sm" type="button" id="bh-wipe">Testgegevens in deze browser wissen</button></div>`:""}`;
   document.getElementById("bh-mine").addEventListener("click",()=>bhRender());
+  document.getElementById("bh-allsongs").addEventListener("click",()=>{ bhAllSongs(); window.scrollTo(0,0); });
   app.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",async()=>{ const p=b.dataset.reset;
     if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Zeker? Klik nog eens"; return; }
     try{ await bhStore.reset(p); toast(`Voortgang van ${p} gewist.`); if(p===bhUser) BHS=bhNew(bhUser); bhAdmin(); }catch(e){ toast("Wissen lukte niet ("+e.message+")."); } }));
   const wp=document.getElementById("bh-wipe"); if(wp) wp.addEventListener("click",async()=>{ for(const p of BH_PEOPLE) await bhStore.reset(p); BHS=bhNew(bhUser); toast("Testgegevens gewist."); bhAdmin(); }); }
 
+
+
+/* beheer: totaallijst van alle ingebrachte nummers (Maarten, 12 dec 2026) */
+let bhAL={who:"",q:"",sort:"art"};
+function bhAllSongs(){ if(!bhIsAdmin()) return; const songs=bhSongs(), f=bhAL, nq=norm(f.q||"");
+  let ids=songs.map((s,i)=>i).filter(i=>(!f.who||songs[i].by.includes(f.who))&&(!nq||norm(songs[i].a+" "+songs[i].t).includes(nq)));
+  const cmpA=(a,b)=>normA(songs[a].a).localeCompare(normA(songs[b].a))||songs[a].t.localeCompare(songs[b].t);
+  ids.sort(f.sort==="titel"?(a,b)=>songs[a].t.localeCompare(songs[b].t):f.sort==="meest"?(a,b)=>songs[b].by.length-songs[a].by.length||cmpA(a,b):f.sort==="lijst"?(a,b)=>a-b:cmpA);
+  const shared=songs.filter(s=>s.by.length>1).length;
+  app.innerHTML=`<div class="eyebrow">Familie top 100 · beheer</div><h1 style="margin-top:10px">Alle ingebrachte nummers</h1>
+    <p class="lede">${songs.length} verschillende nummers uit ${BH_PEOPLE.length} lijsten; ${shared} nummers zijn door meer mensen ingebracht. Alleen zichtbaar in beheer.</p>
+    <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-back">← Terug naar beheer</button></div>
+    <div class="bh-al-tools">
+      <div class="bh-names" role="group" aria-label="Filter op persoon">${["",...BH_PEOPLE].map(p=>`<button type="button" class="btn sm ${f.who===p?"":"ghost"}" data-who="${p}">${p||"Iedereen"}${p?` (${bhOwn(p).length})`:""}</button>`).join("")}</div>
+      <div class="bh-al-row"><input type="search" id="bh-al-q" placeholder="Zoek artiest of titel" value="${esc(f.q)}" aria-label="Zoeken">
+        <select id="bh-al-sort" aria-label="Sorteren">${[["art","Artiest A–Z"],["titel","Titel A–Z"],["meest","Meest ingebracht"],["lijst","Volgorde van binnenkomst"]].map(([v,l])=>`<option value="${v}" ${f.sort===v?"selected":""}>${l}</option>`).join("")}</select>
+        <button class="btn ghost sm" type="button" id="bh-al-copy">Kopieer lijst</button></div>
+    </div>
+    <p class="muted" style="margin:6px 0 10px">${ids.length} nummers</p>
+    <div class="rows">${ids.map((i,k)=>{ const s=songs[i]; return `<div class="nl-row bh-al"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span>${bhPlay(s)}<span class="bh-per">${s.by.map(p=>`<span class="own" title="${p}">${p}</span>`).join("")}</span></div>`; }).join("")||'<p class="muted">Geen nummers gevonden.</p>'}</div>`;
+  document.getElementById("bh-back").addEventListener("click",()=>{ bhAdmin(); window.scrollTo(0,0); });
+  app.querySelectorAll("[data-who]").forEach(b=>b.addEventListener("click",()=>{ f.who=b.dataset.who; bhAllSongs(); }));
+  const q=document.getElementById("bh-al-q"); q.addEventListener("input",()=>{ f.q=q.value; const pos=q.selectionStart; bhAllSongs(); const n=document.getElementById("bh-al-q"); n.focus(); n.setSelectionRange(pos,pos); });
+  document.getElementById("bh-al-sort").addEventListener("change",e=>{ f.sort=e.target.value; bhAllSongs(); });
+  document.getElementById("bh-al-copy").addEventListener("click",async()=>{ const txt=ids.map((i,k)=>`${k+1}\t${songs[i].a}\t${songs[i].t}\t${songs[i].by.join(", ")}`).join("\n");
+    try{ await navigator.clipboard.writeText("#\tArtiest\tNummer\tIngebracht door\n"+txt); toast("Lijst gekopieerd: plakken in Excel of een bericht."); }catch(e){ toast("Kopiëren lukte niet in deze browser."); } }); }
 
 /* kerstsfeer op de Familie top 100 (12 dec 2026): lichtjes, sneeuw, boom */
 const FAM_BULBS=["#ff4d5e","#f0c35a","#3ddc84","#7cc7ff","#fff2c2"];
