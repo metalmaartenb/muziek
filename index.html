@@ -3136,8 +3136,8 @@ function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
   app.innerHTML=bhBar(`Welkom, ${esc(bhUser)}`)+bhHead(`Hoi ${esc(bhUser)}!`,`Er doen ${n} nummers mee. Jouw eigen ${own.length} nummers krijgen van jou punten; daarna maak je je top 100 alleen uit de ${n-own.length} nummers van de anderen. Zo gaat het:`)+`
     <ol class="bh-how">
       <li><b>Je eigen 35.</b> Je kunt ze eerst op volgorde zetten: plek 1–10 krijgt dan ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}. Samen is dat evenveel als zonder rangschikken. Of je slaat dit over: dan krijgen al je 35 nummers ${BH_OWN_PTS} punten.</li>
-      <li><b>Swipen.</b> Je krijgt de ${n-own.length} nummers van de anderen één voor één en geeft 3, 2 of 1 punt: <i>${BH_PTS[3]}</i> (3), <i>${BH_PTS[2]}</i> (2) of <i>${BH_PTS[1]}</i> (1). Nummers die jij zelf ook inbracht, komen niet langs. Wie welk nummer inbracht, zie je niet.</li>
-      <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Alleen nummers met 2 of 3 punten doen mee. <b>Nummers waaraan je 1 punt gaf, vallen automatisch af</b>: ze komen niet meer terug en staan niet in je top 100.</li>
+      <li><b>Swipen.</b> Je krijgt de ${n-own.length} nummers van de anderen één voor één en geeft 3, 2 of 1 punt: <i>${BH_PTS[3]}</i> (3), <i>${BH_PTS[2]}</i> (2) of <i>${BH_PTS[1]}</i> (1). <b>Nummers waaraan je 1 punt geeft, vallen hier al af</b>: ze komen niet meer terug en staan niet in je top 100. Nummers die jij zelf ook inbracht, komen niet langs. Wie welk nummer inbracht, zie je niet.</li>
+      <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Hier doen alleen de nummers met 2 of 3 punten mee.</li>
       <li><b>Je top 10.</b> Uit je hoogste 25 kies je je top 10 en schuif je ze op volgorde.</li>
       <li><b>De grens.</b> Je bekijkt de nummers op plek 85 tot en met 105 en schuift ze zo dat precies de goede nummers je top 100 halen.</li>
     </ol>
@@ -3168,7 +3168,7 @@ function bhOwnRank(){ const o=BHS.own.order, n=o.length;
 function bhSwipe(){ const w=BHS.sw, n=w.order.length;
   if(w.i>=n) return bhSwipeDone();
   const i=w.order[w.i], cnt={1:0,2:0,3:0}; w.order.slice(0,w.i).forEach(x=>cnt[w.pts[x]]++);
-  app.innerHTML=bhBar(`Stap 1 · nummer <b>${w.i+1}</b> van ${n} · ${cnt[3]}× 3 · ${cnt[2]}× 2 · ${cnt[1]}× 1`)+bhHead("Swipen","Hoeveel punten geef je dit nummer? Sneltoetsen: 3, 2 of 1.")+`
+  app.innerHTML=bhBar(`Stap 1 · nummer <b>${w.i+1}</b> van ${n} · ${cnt[3]}× 3 · ${cnt[2]}× 2 · ${cnt[1]}× 1`)+bhHead("Swipen","Hoeveel punten geef je dit nummer? Een nummer met 1 punt valt meteen af. Sneltoetsen: 3, 2 of 1.")+`
     <div class="bh-swipe"><div class="bh-prog" aria-hidden="true"><i style="width:${Math.round(w.i/n*100)}%"></i></div>${bhCard(i,{cls:"bh-sw"})}
       <div class="bh-pts">${[3,2,1].map(p=>`<button type="button" class="bh-pt p${p}" data-pt="${p}"><b>${p}</b><span>${BH_PTS[p]}</span></button>`).join("")}</div>
       <div class="nl-actions sub"><button class="btn ghost sm" type="button" id="bh-undo" ${w.i?"":"disabled"}>Vorige terug</button></div></div>`;
