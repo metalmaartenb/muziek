@@ -704,6 +704,13 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 .bh-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent)}
 .bh-grip:active{cursor:grabbing}
 .nl-row.bh-dragging{position:relative;z-index:5;background:var(--surface-2);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:10px;cursor:grabbing}
+.bh-mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.bh-mode h3{grid-column:1/-1;margin:0;font-size:1.05rem}
+.bh-mode-o{text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit}
+.bh-mode-o span{color:var(--muted);font-size:.9rem;line-height:1.4}
+.bh-mode-o.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.bh-mode-o.on b::before{content:"✓ ";color:var(--accent)}
+@media (max-width:640px){.bh-mode{grid-template-columns:1fr}}
 /* ---------- Familie top 100: kerstsfeer (12 dec 2026) ---------- */
 body.fam-xmas{--accent:#f0c35a;--on-accent:#2b1d05}
 body.fam-xmas::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 8% 0%,rgba(190,40,52,.22),transparent 70%),radial-gradient(55% 45% at 95% 4%,rgba(34,120,74,.22),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(240,195,90,.10),transparent 70%)}
@@ -3166,15 +3173,16 @@ function bhIntro(){ const own=bhOwn(bhUser), n=bhSongs().length;
     <ol class="bh-how">
       <li><b>Je eigen 35.</b> Je kunt ze eerst op volgorde zetten: plek 1–10 krijgt dan ${bhOwnTier(1)} punten, 11–25 krijgt ${bhOwnTier(11)} en 26–35 krijgt ${bhOwnTier(35)}. Samen is dat evenveel als zonder rangschikken. Of je slaat dit over: dan krijgen al je 35 nummers ${BH_OWN_PTS} punten.</li>
       <li><b>Swipen.</b> Je krijgt de ${n-own.length} nummers van de anderen één voor één en geeft 3, 2 of 1 punt: <i>${BH_PTS[3]}</i> (3), <i>${BH_PTS[2]}</i> (2) of <i>${BH_PTS[1]}</i> (1). <b>Nummers waaraan je 1 punt geeft, vallen hier al af</b>: ze komen niet meer terug en staan niet in je top 100. Nummers die jij zelf ook inbracht, komen niet langs. Wie welk nummer inbracht, zie je niet.</li>
-      <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Hier doen alleen de nummers met 2 of 3 punten mee.</li>
+      <li><b>Duels.</b> Steeds drie nummers tegelijk: zet ze op volgorde. Hier doen alleen de nummers met 2 of 3 punten mee. Kies hieronder de snelle of de uitgebreide variant.</li>
       <li><b>Je top 10.</b> Uit je hoogste 25 kies je je top 10 en schuif je ze op volgorde.</li>
       <li><b>De grens.</b> Je bekijkt de nummers op plek 85 tot en met 105 en schuift ze zo dat precies de goede nummers je top 100 halen.</li>
     </ol>
     <p class="muted">Zo tellen jouw punten: plek 1–10 krijgt 10 punten, 11–20 krijgt 9, 21–30 krijgt 8, en zo verder tot plek 91–100 (1 punt). Iedereen deelt dus evenveel punten uit.</p>
     <p class="muted">Je kunt tussendoor stoppen: je keuzes worden bewaard. Je lijst is geheim: als hij klaar is, wordt hij niet meer getoond, tot de uitslag.</p>
+    ${bhModePick()}
     <details class="nl-pool"><summary>Jouw ${own.length} ingebrachte nummers</summary><div class="rows">${own.map((i,k)=>bhRow(i,`<span class="pos">${k+1}</span>`)).join("")||'<p class="muted">Nog niet toegevoegd.</p>'}</div></details>
     <div class="nl-actions"><button class="btn" type="button" id="bh-rank">Eerst mijn top 35 rangschikken →</button><button class="btn ghost" type="button" id="bh-go">Doorgaan zonder rangschikken (alle 35 krijgen ${BH_OWN_PTS} punten)</button></div>`;
-  bhWireBar();
+  bhWireBar(); bhWireMode(()=>{ const y=window.scrollY; bhIntro(); window.scrollTo(0,y); });
   document.getElementById("bh-rank").addEventListener("click",()=>{ if(!BHS.own||!BHS.own.order) BHS.own={mode:"draft",order:own.slice()}; BHS.stage="own"; bhSave(); bhRender(); window.scrollTo(0,0); });
   document.getElementById("bh-go").addEventListener("click",()=>{ BHS.own={mode:"flat"}; BHS.stage="swipe"; bhSave(); bhRender(); window.scrollTo(0,0); }); }
 
@@ -3198,6 +3206,13 @@ function bhDrag(box,onMove){ if(!box) return;
       rows.forEach(r=>{ r.style.transform=""; r.style.transition=""; }); row.classList.remove("bh-dragging"); if(to!==from) onMove(from,to); };
     h.addEventListener("pointermove",move); h.addEventListener("pointerup",end); h.addEventListener("pointercancel",end); raf=requestAnimationFrame(tick); })); }
 const bhMoveArr=(a,f,t)=>{ a.splice(t,0,a.splice(f,1)[0]); };
+
+/* keuze snel/uitgebreid (Maarten, 12 dec 2026). BHS.fast: undefined = nog niet gekozen (telt als snel) */
+function bhModePick(players){ const fast=BHS.fast!==false, est=f=>players?` · ± ${bhDuelGroupsEst(players,f)} groepjes`:"";
+  return `<div class="bh-mode" role="radiogroup" aria-label="Hoe wil je stemmen?"><h3>Hoe wil je stemmen?</h3>
+    <button type="button" class="bh-mode-o${fast?" on":""}" data-mode="snel" role="radio" aria-checked="${fast}"><b>Snel${est(true)}</b><span>Je 3-punters en 2-punters strijden apart, één ronde. Al je 3-punters komen boven je 2-punters. Daarna nog één korte ronde met alleen de nummers die precies op een puntengrens staan. Na de eerste ronde mag je ook meteen stoppen.</span></button>
+    <button type="button" class="bh-mode-o${fast?"":" on"}" data-mode="uitgebreid" role="radio" aria-checked="${!fast}"><b>Uitgebreid${est(false)}</b><span>Drie volle rondes met alle nummers door elkaar. Een 2-punter kan dan nog boven een 3-punter eindigen. Duurt ruim twee keer zo lang.</span></button></div>`; }
+function bhWireMode(re){ app.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{ BHS.fast=b.dataset.mode==="snel"; bhSave(); re(); })); }
 
 /* stap 0: je eigen 35 op volgorde (optioneel) */
 function bhOwnRank(){ const o=BHS.own.order, n=o.length;
@@ -3233,9 +3248,10 @@ document.addEventListener("keydown",ev=>{ if(location.hash!=="#bohm"||!BHS||BHS.
 function bhSwipeDone(){ const w=BHS.sw, players=Object.keys(w.pts).map(Number).filter(i=>w.pts[i]>=2), ones=Object.keys(w.pts).filter(i=>w.pts[i]===1).length;
   app.innerHTML=bhBar("Stap 1 klaar")+bhHead("Swipen klaar!",`Je gaf ${Object.values(w.pts).filter(p=>p===3).length} nummers 3 punten en ${Object.values(w.pts).filter(p=>p===2).length} nummers 2 punten.`)+`
     <div class="note"><b>Let op:</b> de ${ones} nummers waaraan je 1 punt gaf, vallen automatisch af: ze komen niet meer terug en staan niet in je top 100. Met de andere ${players.length} nummers ga je nu duels doen: steeds drie tegelijk op volgorde zetten.</div>
+    ${bhModePick(players)}
     <div class="nl-actions"><button class="btn" type="button" id="bh-go">Begin met de duels →</button><button class="btn ghost" type="button" id="bh-back">Laatste nummer nog aanpassen</button></div>`;
-  bhWireBar();
-  document.getElementById("bh-go").addEventListener("click",()=>{ bhStartDuel(players); bhSave(); bhRender(); window.scrollTo(0,0); });
+  bhWireBar(); bhWireMode(()=>bhSwipeDone());
+  document.getElementById("bh-go").addEventListener("click",()=>{ bhStartDuel(players,BHS.fast!==false); bhSave(); bhRender(); window.scrollTo(0,0); });
   document.getElementById("bh-back").addEventListener("click",()=>{ w.i--; delete w.pts[w.order[w.i]]; bhSave(); bhSwipe(); }); }
 
 /* stap 2: duels per drie (Elo, zoals bij je eigen Nieuwe lijst) */
@@ -3244,17 +3260,37 @@ function bhGroups(players,first){ const list=first?shuffle(players):[...players]
   const g=[]; for(let k=0;k+3<=list.length;k+=3) g.push(list.slice(k,k+3));
   const rest=list.slice(g.length*3); if(rest.length){ const o=shuffle(players.filter(x=>!rest.includes(x))); while(rest.length<3&&o.length) rest.push(o.pop()); if(rest.length===3) g.push(rest); }
   return g; }
-function bhStartDuel(players){ const elo={}; players.forEach(i=>elo[i]=BHS.sw.pts[i]===3?1050:950);   // 3 punten begint iets hoger
-  BHS.duel={players,elo,games:{},round:1,rounds:BH_DUEL_ROUNDS,gi:0,groups:[]}; BHS.duel.groups=bhGroups(players,true); BHS.stage="duel"; BHS.hist=[]; bhPick=[]; }
+/* snelle variant: ronde 1 = 3-punters onderling en 2-punters onderling; ronde 2 = alleen de nummers rond de puntengrenzen (plek 10|11, 20|21 … 100|101) */
+const BH_FAST_ROUNDS=2;
+function bhFirstGroups(players,fast){ if(!fast) return bhGroups(players,true);
+  const l3=players.filter(i=>BHS.sw.pts[i]===3), l2=players.filter(i=>BHS.sw.pts[i]!==3);
+  if(l3.length<3||l2.length<3) return bhGroups(players,true);
+  return shuffle([...bhGroups(l3,true),...bhGroups(l2,true)]); }
+function bhFocusGroups(){ const o=bhOrder(), g=[];
+  for(let b=10;b<=BH_TOP;b+=10){ if(o.length<=b) break; const tri=o.slice(b-2,b+1), P=BHS.sw.pts; if(tri.length===3&&tri.every(i=>P[i]===P[tri[0]])) g.push(shuffle(tri)); }   // 3- en 2-punters door elkaar heeft geen zin: hun volgorde ligt vast
+  return g; }
+const bhDuelGroupsEst=(players,fast)=>{ const n3=players.filter(i=>BHS.sw.pts[i]===3).length, n2=players.length-n3;
+  return fast?Math.floor(n3/3)+Math.floor(n2/3)+Math.min(10,Math.floor(Math.max(0,players.length-1)/10)):BH_DUEL_ROUNDS*Math.ceil(players.length/3); };
+function bhStartDuel(players,fast){ const elo={}; players.forEach(i=>elo[i]=BHS.sw.pts[i]===3?1050:950);   // 3 punten begint iets hoger
+  BHS.duel={players,elo,games:{},round:1,rounds:fast?BH_FAST_ROUNDS:BH_DUEL_ROUNDS,gi:0,groups:[],fast:!!fast}; BHS.duel.groups=bhFirstGroups(players,fast); BHS.duel.n1=BHS.duel.groups.length; BHS.stage="duel"; BHS.hist=[]; bhPick=[]; }
+/* volgende ronde; false = klaar */
+function bhNextRound(t){ t.round++; t.gi=0; BHS.hist=[]; if(t.round>t.rounds) return false;
+  t.groups=t.fast?bhFocusGroups():bhGroups(t.players,false); return t.groups.length>0; }
 function bhApply(order){ const K=32,d={},E_=BHS.duel.elo; order.forEach(i=>d[i]=0);
   for(let a=0;a<order.length;a++) for(let b=a+1;b<order.length;b++){ const x=order[a],y=order[b],ex=1/(1+Math.pow(10,(bhElo(y)-bhElo(x))/400)); d[x]+=K*(1-ex); d[y]-=K*(1-ex); }
   order.forEach(i=>{ E_[i]=Math.round((bhElo(i)+d[i])*10)/10; BHS.duel.games[i]=(BHS.duel.games[i]||0)+1; }); }
-const bhOrder=()=>[...BHS.duel.players].sort((a,b)=>bhElo(b)-bhElo(a)||(BHS.sw.pts[b]||0)-(BHS.sw.pts[a]||0));   // gelijk: swipepunten beslissen
+/* volgorde na/tijdens de duels. Uitgebreid: Elo, bij gelijke stand beslissen de swipepunten.
+   Snel: eerst alle 3-punters, dan de 2-punters (elk op Elo). */
+const bhOrderOf=st=>{ const d=st.duel, P=st.sw.pts||{}, e=i=>d.elo[i]??1000;
+  return [...d.players].sort((a,b)=>(d.fast?(P[b]||0)-(P[a]||0):0)||e(b)-e(a)||(P[b]||0)-(P[a]||0)); };
+const bhOrder=()=>bhOrderOf(BHS);
 function bhDuel(){ const t=BHS.duel;
   if(t.players.length<3){ return bhDuelDone(); }
   const g=t.groups[t.gi], badge=i=>{ const p=bhPick.indexOf(i); return p>=0?`<span class="nl-badge">${p+1}</span>`:""; };
-  const done=(t.round-1)*t.groups.length+t.gi, total=t.rounds*t.groups.length;
-  app.innerHTML=bhBar(`Stap 2 · ronde ${t.round} van ${t.rounds} · groepje ${t.gi+1} van ${t.groups.length} · ${t.players.length} nummers`)+bhHead("Duels","Klik de nummers aan in volgorde van voorkeur: eerst je favoriet, dan de tweede. De derde volgt vanzelf.")+`
+  const n1=t.n1||t.groups.length, focus=Math.min(10,Math.floor(Math.max(0,t.players.length-1)/10));
+  const done=t.fast?(t.round>1?n1:0)+t.gi:(t.round-1)*t.groups.length+t.gi, total=t.fast?n1+(t.round>1?t.groups.length:focus):t.rounds*t.groups.length;
+  const intro=t.fast?(t.round>1?"Laatste ronde: alleen nummers die precies op een puntengrens staan (bijvoorbeeld plek 10 tegen 11). Klik ze aan in volgorde van voorkeur.":"Klik de nummers aan in volgorde van voorkeur: eerst je favoriet, dan de tweede. De derde volgt vanzelf. Snelle variant: je 3-punters en 2-punters strijden apart; al je 3-punters eindigen boven je 2-punters."):"Klik de nummers aan in volgorde van voorkeur: eerst je favoriet, dan de tweede. De derde volgt vanzelf.";
+  app.innerHTML=bhBar(`Stap 2 · ${t.fast?"snel · ":""}ronde ${t.round} van ${t.rounds} · groepje ${t.gi+1} van ${t.groups.length} · nog ± ${Math.max(1,total-done)} groepjes`)+bhHead("Duels",intro)+`
     <div class="bh-prog" aria-hidden="true"><i style="width:${Math.round(done/total*100)}%"></i></div>
     <div class="nl-trio">${g.map(i=>bhCard(i,{cls:"pick"+(bhPick.includes(i)?" picked":""),attrs:`data-pick="${i}" role="button" tabindex="0" aria-pressed="${bhPick.includes(i)}"`,badge:badge(i),
 })).join("")}</div>
@@ -3263,6 +3299,7 @@ function bhDuel(){ const t=BHS.duel;
       <button class="btn ghost" type="button" id="bh-clear" ${bhPick.length?"":"disabled"}>Opnieuw kiezen</button>
       <button class="btn ghost sm" type="button" id="bh-undo" ${BHS.hist.length?"":"disabled"}>Vorig groepje terug</button>
       ${t.round>1?`<button class="btn ghost sm" type="button" id="bh-stop">Genoeg gekozen: door naar mijn top 10</button>`:""}
+      ${t.fast?"":`<button class="btn ghost sm" type="button" id="bh-tofast" title="Minder duels: daarna alleen nog de nummers op een puntengrens">Overstappen op snel</button>`}
     </div>`;
   bhWireBar();
   const choose=i=>{ if(bhPick.includes(i)) return; bhPick.push(i); if(bhPick.length===2) bhPick.push(g.find(x=>!bhPick.includes(x))); bhDuel(); };
@@ -3272,12 +3309,15 @@ function bhDuel(){ const t=BHS.duel;
   document.getElementById("bh-ok").addEventListener("click",()=>{ const prev={}; g.forEach(i=>prev[i]=[t.elo[i],t.games[i]]);
     BHS.hist.push({gi:t.gi,round:t.round,prev}); if(BHS.hist.length>30) BHS.hist.shift();
     bhApply(bhPick); bhPick=[]; t.gi++;
-    if(t.gi>=t.groups.length){ t.round++; t.gi=0; BHS.hist=[]; if(t.round>t.rounds){ bhSave(); return bhDuelDone(); } t.groups=bhGroups(t.players,false); }
+    if(t.gi>=t.groups.length&&!bhNextRound(t)){ bhSave(); return bhDuelDone(); }
     bhSave(); bhDuel(); });
   document.getElementById("bh-undo").addEventListener("click",()=>{ const h=BHS.hist.pop(); if(!h) return;
     Object.entries(h.prev).forEach(([i,[e,gm]])=>{ if(e===undefined) delete t.elo[i]; else t.elo[i]=e; if(gm===undefined) delete t.games[i]; else t.games[i]=gm; });
     t.gi=h.gi; t.round=h.round; bhPick=[]; bhSave(); bhDuel(); });
-  const st=document.getElementById("bh-stop"); if(st) st.addEventListener("click",bhDuelDone); }
+  const st=document.getElementById("bh-stop"); if(st) st.addEventListener("click",bhDuelDone);
+  const tf=document.getElementById("bh-tofast"); if(tf) tf.addEventListener("click",()=>{ t.fast=true; BHS.fast=true; t.rounds=BH_FAST_ROUNDS; bhPick=[];
+    if(t.round>1){ t.round=1; t.gi=0; if(!bhNextRound(t)){ bhSave(); return bhDuelDone(); } } else t.n1=t.groups.length;
+    bhSave(); bhDuel(); window.scrollTo(0,0); }); }
 function bhDuelDone(){ BHS.rank=bhOrder(); BHS.top10=[]; BHS.stage="top10"; bhSave(); bhRender(); window.scrollTo(0,0); }
 
 /* stap 3: top 10 uit je hoogste 25 */
@@ -3329,7 +3369,7 @@ function bhDone(){ const n=Math.min(BHS.final.length,BH_TOP);   // de lijst zelf
 let bhAdminAll=null;
 async function bhAdmin(){ if(!bhIsAdmin()) return; let all; try{ all=bhAdminAll=await bhStore.all(); }catch(e){ toast("Overzicht ophalen lukte niet ("+e.message+")."); return; } const songs=bhSongs();
   const stat=p=>{ const s=all[p]; if(!s) return "nog niet begonnen";
-    return {intro:"ingelogd",own:"zet eigen 35 op volgorde",swipe:`swipen ${s.sw.i} van ${s.sw.order.length}`,duel:`duels, ronde ${s.duel?s.duel.round:1}`,top10:"kiest top 10",border:"bij de grens 85–105",klaar:"klaar"}[s.stage]||s.stage; };
+    return {intro:"ingelogd",own:"zet eigen 35 op volgorde",swipe:`swipen ${s.sw.i} van ${s.sw.order.length}`,duel:`duels${s.duel&&s.duel.fast?" (snel)":""}, ronde ${s.duel?s.duel.round:1}`,top10:"kiest top 10",border:"bij de grens 85–105",klaar:"klaar"}[s.stage]||s.stage; };
   const done=BH_PEOPLE.filter(p=>all[p]&&all[p].stage==="klaar"), sc={}, ex={}, per={};
   const swp={}; songs.forEach((s,i)=>{ sc[i]=s.by.reduce((a,p)=>a+bhOwnPts(all[p],i),0); ex[i]=0; swp[i]=0; per[i]={}; });   // ingebracht: 12 per inbrenger, of 14/12/10 als die zijn 35 rangschikte
   done.forEach(p=>{ Object.entries(all[p].sw.pts||{}).forEach(([i,v])=>swp[i]+=v);
@@ -3367,8 +3407,8 @@ function bhAdminPerson(p){ if(!bhIsAdmin()) return; const st=(bhAdminAll||{})[p]
   if(st&&st.final&&st.final.length&&(st.stage==="klaar"||st.stage==="border")){ const f=st.final;
     html+=`<h2 style="margin-top:24px">Eindlijst: ${Math.min(f.length,BH_TOP)} in de top 100${f.length>BH_TOP?`, ${f.length-BH_TOP} daarbuiten`:""}${st.stage==="klaar"?"":" (nog niet afgerond)"}</h2>${fullList(f)}`; }
   else if(st&&st.rank&&st.rank.length){ html+=`<h2 style="margin-top:24px">Voorlopige volgorde na de duels (${st.rank.length} nummers)</h2>${fullList(st.rank)}`; }
-  else if(st&&st.duel&&st.duel.players){ const o=[...st.duel.players].sort((a,b)=>(st.duel.elo[b]??1000)-(st.duel.elo[a]??1000)||(st.sw.pts[b]||0)-(st.sw.pts[a]||0));
-    html+=`<h2 style="margin-top:24px">Tussenstand in de duels, ronde ${st.duel.round} (${o.length} nummers)</h2>${fullList(o)}`; }
+  else if(st&&st.duel&&st.duel.players){ const o=bhOrderOf(st);
+    html+=`<h2 style="margin-top:24px">Tussenstand in de duels (${st.duel.fast?"snel":"uitgebreid"}), ronde ${st.duel.round} (${o.length} nummers)</h2>${fullList(o)}`; }
   // swipen
   if(st&&st.sw){ const pts=st.sw.pts||{}, c={1:0,2:0,3:0}; Object.values(pts).forEach(v=>c[v]=(c[v]||0)+1);
     html+=`<h2 style="margin-top:28px">Swipen</h2><p>${st.sw.i||0} van ${st.sw.order.length} nummers beoordeeld: ${c[3]}× 3 punten, ${c[2]}× 2, ${c[1]}× 1 (afgevallen).</p>`;
