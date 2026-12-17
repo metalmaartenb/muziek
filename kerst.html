@@ -189,28 +189,42 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .munt{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--goldl)}
 .munt i{width:12px;height:12px;border-radius:50%;background:#e9b949;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);display:inline-block}
 .munt i.leeg{background:none;border:1.5px solid rgba(233,185,73,.55);box-shadow:none}
+.namen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
+.namen button{min-height:48px;border-radius:12px;border:1.5px solid rgba(246,217,139,.45);background:rgba(255,255,255,.06);color:#fdf6e8;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+.namen button.on{background:#e9b949;color:#4a0610;border-color:#e9b949}
+.namen button.gast{font-weight:700;font-style:italic}
+.wkam{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.wkam span{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1.5px solid rgba(246,217,139,.3);font-weight:800;font-size:15px}
+.wkam span.ok{background:rgba(233,185,73,.18);border-color:#e9b949;color:#f6d98b}
+.wkam span.weg{opacity:.5}
+.bord-qr{position:fixed;right:18px;bottom:18px;background:#fdf6e8;padding:8px;border-radius:12px;text-align:center;color:#4a0610;font:800 11px Nunito,system-ui,sans-serif;width:120px}
+.bord-qr svg{width:104px;height:104px;display:block}
+.lobby-qr{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.lobby-qr .qr{background:#fdf6e8;padding:14px;border-radius:18px}
+.lobby-qr .qr svg{width:260px;height:260px;display:block}
+.wkam.groot span{font-size:24px;padding:10px 18px}
 .hbox{margin-top:14px;border-top:1px solid rgba(246,217,139,.25);padding-top:12px}
 </style>
 <section id="vSpeel" class="wrap hide">
   <div id="loginBox" class="login hide">
     <h2>Familie Hits</h2>
-    <p class="mut" id="lIntro">Log in met je naam en dezelfde code als bij de Familie top 100.</p>
-    <div id="famBox"><label class="l" for="lName">Naam</label><select id="lName"></select>
-    <label class="l" for="lCode">Code</label><input id="lCode" type="password" autocomplete="current-password"></div>
+    <p class="mut" id="lIntro">Tik op je naam en vul dezelfde code in als bij de Familie top 100.</p>
+    <div id="lNamen" class="namen" role="group" aria-label="Wie ben jij?"></div><input type="hidden" id="lName">
+    <div id="famBox" class="hide"><label class="l" for="lCode">Code van <span id="lWie"></span></label><input id="lCode" type="password" autocomplete="current-password"></div>
     <div id="gastBox" class="hide"><label class="l" for="lGast">Jouw naam</label><input id="lGast" maxlength="20" autocomplete="nickname" placeholder="Bijvoorbeeld Sanne"></div>
-    <button class="lnk" id="lGastBtn" style="margin-top:8px">Geen code? Speel mee als gast</button>
+    <button class="lnk hide" id="lGastBtn" style="margin-top:8px">Geen code? Speel mee als gast</button>
     <div id="keuzes"></div>
     <div id="teamKies" class="hide"><label class="l" for="lTeam">Jouw team</label><input id="lTeam" list="teamNamen" maxlength="30" placeholder="Bijvoorbeeld Team Rood"><datalist id="teamNamen"></datalist></div>
     <div class="err" id="lErr"></div>
     <button class="btn gold" id="lBtn" style="width:100%;margin-top:6px">Inloggen</button>
-    <button class="btn ghost" id="lTest" style="width:100%;margin-top:12px">Testen zonder inloggen</button>
+    <button class="lnk" id="lTest" style="margin-top:14px">Testen zonder inloggen (alleen op dit apparaat)</button>
   </div>
   <div id="playBox" class="hide">
     <button class="weet weetfab hide" id="weetFab">Deze weet ik!</button>
     <nav class="ptabs" aria-label="Spelersscherm"><button id="pVragen" class="on">Vragen<i id="dotV" class="dot hide"></i></button><button id="pLijn">Muzieklijn<i id="dotL" class="dot hide"></i></button></nav>
     <div id="paneV"><div id="qBox"></div><div class="panel"><h3>Stand</h3><div class="stand" id="sStand"></div></div></div>
     <div id="paneL" class="hide"><div id="lijnBox"></div></div>
-    <div class="row" style="margin-top:18px"><button class="btn ghost sm" id="logout">Uitloggen</button><button class="btn ghost sm" id="uitlegBtn">Spelregels</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn ghost sm" id="logout">Ik ben iemand anders</button><button class="btn ghost sm" id="uitlegBtn">Spelregels</button></div>
   </div>
 </section>
 
@@ -390,6 +404,7 @@ const BY=[["Daniel"],["Daniel"],["Daniel","Brenda"],["Daniel","Maarten"],["Danie
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB={url:"https://utnobzxqnekctexpklle.supabase.co",key:"sb_publishable_lbHvskpREszb2StesoR6Iw_4DXQGIMH"};
+const QR_SVG="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 35 35\" shape-rendering=\"crispEdges\"><path fill=\"#4a0610\" d=\"M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM10 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM30 1h1v1h-1zM31 1h1v1h-1zM32 1h1v1h-1zM33 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM25 2h1v1h-1zM27 2h1v1h-1zM33 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM33 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM33 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM33 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM33 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM31 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM23 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM22 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM1 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM31 15h1v1h-1zM32 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM33 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM33 21h1v1h-1zM1 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM32 23h1v1h-1zM1 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM1 25h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM29 26h1v1h-1zM31 26h1v1h-1zM33 26h1v1h-1zM1 27h1v1h-1zM2 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM31 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM1 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM17 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM32 29h1v1h-1zM33 29h1v1h-1zM1 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM7 30h1v1h-1zM10 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM1 31h1v1h-1zM3 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM7 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM1 32h1v1h-1zM7 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM1 33h1v1h-1zM2 33h1v1h-1zM3 33h1v1h-1zM4 33h1v1h-1zM5 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM9 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM15 33h1v1h-1zM16 33h1v1h-1zM18 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM32 33h1v1h-1z\"/></svg>", SPEL_URL='https://metalmaartenb.github.io/muziek/kerst.html#speel';
 const NAMES=['Brenda','Joost','Daniel','Lars','Aysim','Rosie','Mirjam','Maarten'];
 const IN_CLAUDE=/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.origin==='null';
 function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2600)}
@@ -414,6 +429,8 @@ const MOCK={
   units(d){this.g2(d);return Object.keys(d.rij).filter(u=>(d.rij[u]||[]).length).sort()},
   mag(d,n){const g=this.g2(d);return !!n&&((d.gasten||[]).includes(n)||(NAMES.includes(n)&&!(g.beheer&&n==='Maarten')))},
   past(d,u,gap,sl){if(gap==null)return false;const arr=this.sorted(d.rij[u]||[]).map(x=>x.sleutel);const lo=gap>0?arr[gap-1]:null,hi=gap<arr.length?arr[gap]:null;return (lo==null||lo<=sl)&&(hi==null||sl<=hi)},
+  leeg(d){const g=this.g2(d);d.rij={};d.leg={};d.weet={};d.kpunt=[];d.hintVan={};d.finale={};d.rood=[];d.munt=[];d.hit={};g.stap=null;
+    Object.assign(g,{nr:0,song:null,fase:'wacht',beurt:null,volgende:null,gestart:null,speelt:false,uitslag:null,actief:true,gespeeld:[],steler:null,stelnaam:null,stel_gap:null,titel_ok:null,winnaar:null})},
   munten(d,eh){return 2+((d.munt||[]).filter(x=>x.eh===eh).reduce((a,x)=>a+x.delta,0))},
   key(g,song,jaar){if(g.modus==='plek'){const p=(g.plekken||{})[song];if(p==null)throw new Error('Plek van dit nummer onbekend: zet eerst de uitslag vast');return {sleutel:-p,label:'#'+p}}return {sleutel:jaar,label:String(jaar)}},
   sorted(l){return l.slice().sort((x,y)=>x.sleutel-y.sleutel||x.nr-y.nr||x.song-y.song)},
@@ -464,14 +481,22 @@ const MOCK={
         if(NAMES.some(x=>x.toLowerCase()===nm.toLowerCase()))return {ok:false,fout:'Deze naam hoort bij de familielijst: log in met je code'};
         d.gasten=d.gasten||[];const ex=d.gasten.find(x=>x.toLowerCase()===nm.toLowerCase())||nm;if(!d.gasten.includes(ex))d.gasten.push(ex);this.put(d);return {ok:true,token:'test-'+ex,naam:ex}}
       case 'kh_spel_info':{const g=this.g2(d);return {beheer:g.beheer,modus:g.modus,teams:!!g.teams,doel:g.doel||10,kerst:!!g.kerst,kerst_weet:!!g.kerst_weet,teamnamen:[...new Set(Object.values(d.lid||{}))],bezig:!!g.actief,plekken:Object.keys(g.plekken||{}).length>0}}
-      case 'kh_zet_keuzes':{need();const g=this.g2(d);if(!adm&&g.beheer)throw new Error('De spelleider kiest de spelvorm');g.beheer=a.p_beheer;g.modus=a.p_modus;g.teams=a.p_teams;this.put(d);return null}
-      case 'kh_zet_doel':{need();const g=this.g2(d);if(!adm&&g.beheer)throw new Error('De spelleider kiest de spelvorm');if(!(a.p_doel>=3&&a.p_doel<=30))throw new Error('Kies een doel van 3 tot 30 kaarten');g.doel=a.p_doel;this.put(d);return null}
+      case 'kh_zet_keuzes':{need();const g=this.g2(d);if(!adm&&g.beheer)throw new Error('De spelleider kiest de spelvorm');if(g.actief&&g.nr>0&&g.fase!=='einde')throw new Error('Het spel is al begonnen: dit verander je bij een nieuw spel');g.beheer=a.p_beheer;g.modus=a.p_modus;g.teams=a.p_teams;this.put(d);return null}
+      case 'kh_zet_doel':{need();const g=this.g2(d);if(!adm&&g.beheer)throw new Error('De spelleider kiest de spelvorm');if(g.actief&&g.nr>0&&g.fase!=='einde')throw new Error('Het spel is al begonnen: dit verander je bij een nieuw spel');if(!(a.p_doel>=3&&a.p_doel<=30))throw new Error('Kies een doel van 3 tot 30 kaarten');g.doel=a.p_doel;this.put(d);return null}
       case 'kh_kies_team':need();(d.lid=d.lid||{})[n]=String(a.p_team).trim();this.put(d);return null;
       case 'kh_admin_plekken':needA();this.g2(d).plekken=a.p_plekken||{};this.put(d);return null;
-      case 'kh_start':{need();const g=this.g2(d);if(!(adm||!g.beheer))throw new Error('Geen toegang');d.rij={};d.leg={};d.weet={};d.kpunt=[];d.hintVan={};d.finale={};d.rood=[];d.munt=[];d.hit={};g.stap=null;
-        Object.assign(g,{nr:0,song:null,fase:'wacht',beurt:null,volgende:null,gestart:null,speelt:false,uitslag:null,actief:true,gespeeld:[],steler:null,stelnaam:null,stel_gap:null,titel_ok:null,winnaar:null});this.put(d);return null}
-      case 'kh_startkaart':{need();const g=this.g2(d);if(!g.actief)throw new Error('Er is nog geen spel gestart');if(g.fase==='einde')throw new Error('Dit spel is afgelopen');
-        if(!this.mag(d,n))throw new Error('Je bent de spelleider en speelt zelf niet mee');const eh=this.unit(d,n);if(!eh)throw new Error('Kies eerst een team');
+      case 'kh_start':{need();const g=this.g2(d);if(!(adm||!g.beheer))throw new Error('Geen toegang');this.leeg(d);this.put(d);return null}
+      case 'kh_hier':{need();d.hier=d.hier||{};if(!this.mag(d,n))delete d.hier[n];else d.hier[n]=Date.now();this.put(d);return null}
+      case 'kh_admin_herleg':{need();const g=this.g2(d);if(!(adm||!g.beheer))throw new Error('Geen toegang');if(g.nr>0)return 0;let c=0;
+        Object.values(d.rij).forEach(r=>r.forEach(x=>{Object.assign(x,this.key(g,x.song,(a.p_jaren||{})[x.song]));c++}));this.put(d);return c}
+      case 'kh_admin_herstel':{need();const g=this.g2(d);if(!(adm||!g.beheer))throw new Error('Geen toegang');
+        if(['plaatsen','stelen'].includes(g.fase)){delete d.leg[g.nr];(d.hit||{})[g.nr]=[];delete d.weet[g.nr];const ee=this.units(d),i=ee.indexOf(g.beurt);const res={herstel:true,overgeslagen:true,beurt:g.beurt,winnaar:null};
+          if(!g.gespeeld.includes(g.song))g.gespeeld.push(g.song);Object.assign(g,{fase:'onthuld',uitslag:res,speelt:false,steler:null,stelnaam:null,stel_gap:null,titel_ok:null,volgende:ee.length?ee[(i+1)%ee.length]:null});
+          if(g.kerst)g.stap={stap:'klaar',beurt:g.beurt};d.open=false;this.put(d);return res}
+        if(g.kerst&&g.stap&&!['klaar','finale','uitslag'].includes(g.stap.stap)){g.stap={stap:'klaar',beurt:g.stap.beurt};d.open=false;this.put(d);return {herstel:true,stap:true}}
+        return {herstel:false}}
+      case 'kh_startkaart':{need();const g=this.g2(d);if(!this.mag(d,n))throw new Error('Je bent de spelleider en speelt zelf niet mee');
+        if(!g.actief)this.leeg(d);(d.hier=d.hier||{})[n]=Date.now();if(g.fase==='einde')throw new Error('Dit spel is afgelopen');const eh=this.unit(d,n);if(!eh)throw new Error('Kies eerst een team');
         if((d.rij[eh]||[]).length)throw new Error(g.teams?'Jullie team heeft al een startkaart':'Je hebt al een startkaart');
         if((g.gespeeld||[]).includes(a.p_song)||(['plaatsen','stelen'].includes(g.fase)&&g.song===a.p_song))throw new Error('Deze kaart is al gespeeld');
         const k=this.key(g,a.p_song,a.p_jaar);d.rij[eh]=[{song:a.p_song,...k,nr:0}];g.gespeeld.push(a.p_song);
@@ -540,12 +565,14 @@ const MOCK={
           gelegd:l||null,steler:g.steler||null,stelnaam:g.stelnaam||null,stel_gap:g.stel_gap??null,titel_ok:g.titel_ok??null,uitslag:g.uitslag||null,
           weet:Object.entries((d.weet||{})[g.nr]||{}).sort((x,y)=>x[1].ms-y[1].ms||x[1].t-y[1].t).map(([m,x])=>({naam:m,ms:x.ms,eenheid:this.unit(d,m)})),
           rij:this.sorted((d.rij||{})[eh]||[]).map(x=>({song:x.song,label:x.label})),eenheden:ee,zonder:[],
-          kerst:!!g.kerst,kerst_weet:!!g.kerst_weet,stap:st,hints:hv,munten_ik:eh?this.munten(d,eh):null,gespeeld:g.gespeeld||[],
+          kerst:!!g.kerst,kerst_weet:!!g.kerst_weet,stap:st,hints:hv,
+          lobby:Object.entries(d.hier||{}).filter(([m,t])=>Date.now()-t<12*3600e3&&this.mag(d,m)).sort().map(([m,t])=>({naam:m,eenheid:this.unit(d,m),hier:Date.now()-t<180e3,kaart:!!((d.rij||{})[this.unit(d,m)]||[]).length})),
+          nog_niet:NAMES.filter(m=>this.mag(d,m)&&!((d.hier||{})[m]&&Date.now()-d.hier[m]<12*3600e3)).sort(),munten_ik:eh?this.munten(d,eh):null,gespeeld:g.gespeeld||[],
           beurt_rij:!g.kerst&&g.fase==='plaatsen'&&g.beurt?this.sorted((d.rij||{})[g.beurt]||[]).map(x=>({label:x.label})):null,
           hitster:(((d.hit||{})[g.nr])||[]).map(x=>({eenheid:x.eh,gap:x.gap})),finale_ik:(d.finale||{})[eh]||null,finale_in:Object.keys(d.finale||{}).sort(),
           stand:ee.map(u=>({naam:u,kaarten:((d.rij||{})[u]||[]).length,punten:pts[u]||0,munten:this.munten(d,u)})).sort((x,y)=>(g.kerst?y.punten-x.punten:(y.kaarten+y.punten)-(x.kaarten+x.punten))||y.kaarten-x.kaarten||x.naam.localeCompare(y.naam))}}
       case 'kh_zet_kerst_weet':{if(!adm)throw new Error('Geen toegang');this.g2(d).kerst_weet=!!a.p_aan;this.put(d);return null}
-      case 'kh_zet_kerst':{if(!adm)throw new Error('Alleen de spelleider kiest de Kerst-editie');const g=this.g2(d);g.kerst=!!a.p_aan;if(g.kerst){g.beheer=true;g.modus='plek';g.doel=30}else g.doel=Math.min(g.doel||10,15);this.put(d);return null}
+      case 'kh_zet_kerst':{if(!adm)throw new Error('Alleen de spelleider kiest de Kerst-editie');const g=this.g2(d);if(g.actief&&g.nr>0&&g.fase!=='einde')throw new Error('Het spel is al begonnen: dit verander je bij een nieuw spel');g.kerst=!!a.p_aan;if(g.kerst){g.beheer=true;g.modus='plek';g.doel=30}else g.doel=Math.min(g.doel||10,15);this.put(d);return null}
       case 'kh_admin_hints':needA();d.hint=(a.p_hints||[]).map((x,k)=>({id:k+1,plek:x.plek,tekst:x.tekst}));d.hintVan={};this.put(d);return d.hint.length;
       case 'kh_admin_kpunt':{needA();if(!this.units(d).includes(a.p_eenheid))throw new Error('Onbekende speler of team');d.kpunt=d.kpunt||[];if(a.p_punten)d.kpunt.push({eh:a.p_eenheid,p:a.p_punten,r:a.p_reden});
         let tekst=null;if(a.p_hint)tekst=this.geefHint(d,a.p_eenheid);this.put(d);return {hint:tekst}}
@@ -668,13 +695,21 @@ async function sendQ(v){
 
 /* ---------- inloggen en testmodus ---------- */
 let S=null, S2=null, myPick=null, ptab='v', seenQ=null, seenL=null;
-$('lName').innerHTML=NAMES.map(n=>`<option>${n}</option>`).join('');
 let gastModus=false;
-$('lGastBtn').onclick=()=>{gastModus=!gastModus;$('famBox').classList.toggle('hide',gastModus);$('gastBox').classList.toggle('hide',!gastModus);
+/* Inloggen: tik op je naam (of Gast), dan de code. De laatst gekozen naam staat al klaar. */
+function renderNamen(){const kies=$('lName').value;
+  $('lNamen').innerHTML=NAMES.map(n=>`<button type="button" data-nm="${n}" class="${!gastModus&&kies===n?'on':''}">${n}</button>`).join('')+`<button type="button" data-nm="" class="gast${gastModus?' on':''}">Gast</button>`;
+  $('lNamen').querySelectorAll('[data-nm]').forEach(el=>el.onclick=()=>{const n=el.dataset.nm;$('lErr').textContent='';
+    if(!n){if(!gastModus)$('lGastBtn').click();renderNamen();return}
+    if(gastModus)$('lGastBtn').click();$('lName').value=n;$('lWie').textContent=n;$('famBox').classList.remove('hide');renderNamen();setTimeout(()=>$('lCode').focus(),30)})}
+{const n=ls.get('kh-naam');if(n&&NAMES.includes(n)){$('lName').value=n;$('lWie').textContent=n;$('famBox').classList.remove('hide')}}
+renderNamen();
+$('lGastBtn').onclick=()=>{gastModus=!gastModus;$('famBox').classList.toggle('hide',gastModus||!$('lName').value);$('gastBox').classList.toggle('hide',!gastModus);
   $('lGastBtn').textContent=gastModus?'Toch inloggen met naam en code':'Geen code? Speel mee als gast';
-  $('lIntro').textContent=gastModus?'Doe mee als gast: alleen je naam is genoeg.':'Log in met je naam en dezelfde code als bij de Familie top 100.';$('lErr').textContent='';renderKeuzes();if(gastModus)$('lGast').focus()};
+  $('lIntro').textContent=gastModus?'Doe mee als gast: alleen je naam is genoeg.':'Tik op je naam en vul dezelfde code in als bij de Familie top 100.';$('lErr').textContent='';renderKeuzes();if(gastModus)$('lGast').focus()};
 $('lBtn').onclick=async()=>{
   const n=$('lName').value,c=$('lCode').value;$('lErr').textContent='';
+  if(!gastModus&&!n){$('lErr').textContent='Tik eerst op je naam.';return}
   if(!$('teamKies').classList.contains('hide')&&!$('lTeam').value.trim()){$('lErr').textContent='Kies of verzin een teamnaam.';return}
   $('lBtn').disabled=true;
   if(gastModus){try{const r=await rpc('kh_gast_login',{p_naam:$('lGast').value});if(!r||!r.ok)$('lErr').textContent=(r&&r.fout)||'Meedoen lukte niet.';
@@ -785,7 +820,7 @@ const kzVal=v=>v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
 const KZDEF=[['kerst','Spel',[[false,'Gewoon'],[true,'Kerst-editie']]],['kerst_weet','Deze weet ik',[[true,'Aan'],[false,'Uit']]],['doel','Spelen tot',[[5,'5 kaarten'],[10,'10 kaarten'],[15,'15 kaarten']]],['beheer','Spelleider',[[true,'Met beheerder'],[false,'Zonder beheerder']]],['modus','Volgorde van de muzieklijn',[['jaar','Jaartallen'],['plek','Plek in de familielijst']]],['teams','Spelen',[[false,'Individueel'],[true,'In teams']]]];
 async function loadInfo(){try{INFO=await rpc('kh_spel_info',{})||INFO}catch(e){}if(!KZ)KZ={beheer:INFO.beheer,modus:INFO.modus,teams:INFO.teams,doel:INFO.doel||10,kerst:!!INFO.kerst,kerst_weet:!!INFO.kerst_weet};renderKeuzes()}
 function kzLocked(){return INFO.beheer&&(gastModus||$('lName').value!=='Maarten')}
-function renderKeuzes(){
+function renderKeuzes(){$('keuzes').innerHTML='';$('teamKies').classList.add('hide');return;
   if(!KZ)KZ={beheer:INFO.beheer,modus:INFO.modus,teams:INFO.teams,doel:INFO.doel||10,kerst:!!INFO.kerst,kerst_weet:!!INFO.kerst_weet};
   const lock=kzLocked(), k=lock?{beheer:INFO.beheer,modus:INFO.modus,teams:INFO.teams,doel:INFO.doel||10,kerst:!!INFO.kerst,kerst_weet:!!INFO.kerst_weet}:KZ;
   const isM=!gastModus&&$('lName').value==='Maarten';
@@ -798,7 +833,7 @@ function renderKeuzes(){
   $('teamNamen').innerHTML=(INFO.teamnamen||[]).map(t=>`<option value="${esc(t)}">`).join('');
 }
 $('lName').addEventListener('change',renderKeuzes);
-async function afterLogin(isLeider){
+async function afterLogin(isLeider){if(!gastModus&&$('lName').value)ls.set('kh-naam',$('lName').value);HIER_T=0;return;
   const lock=INFO.beheer&&!isLeider, k=lock?{beheer:INFO.beheer,modus:INFO.modus,teams:INFO.teams}:KZ;
   if(!lock&&KZ&&(KZ.beheer!==INFO.beheer||KZ.modus!==INFO.modus||KZ.teams!==INFO.teams)){try{await rpc('kh_zet_keuzes',{p_token:tok(),p_beheer:KZ.beheer,p_modus:KZ.modus,p_teams:KZ.teams})}catch(e){toast(e.message)}}
   if(!lock&&isLeider&&KZ&&!!KZ.kerst!==!!INFO.kerst){try{await rpc('kh_zet_kerst',{p_token:tok(),p_aan:!!KZ.kerst})}catch(e){toast(e.message)}}
@@ -829,7 +864,7 @@ function muntHTML(n){n=Math.max(0,n||0);let h='';for(let k=0;k<5;k++)h+=`<i clas
 function gewoneStand(st){return S2&&S2.kerst?(st||[]):[...(st||[])].sort((x,y)=>y.kaarten-x.kaarten||(y.munten||0)-(x.munten||0)||x.naam.localeCompare(y.naam))}
 function muntTekst(u){const t=[];if(u.munt)t.push(`${esc(u.beurt)} noemde artiest en titel: +1 punt`);
   (u.hitster||[]).forEach(x=>t.push(`${esc(x.eenheid)} riep HITSTER! (−1 punt)${x.goed?' en had de goede plek':''}`));return t.length?' '+t.join('. ')+'.':''}
-function uitslagTekst(s){const u=s.uitslag;if(!u)return '';
+function uitslagTekst(s){const u=s.uitslag;if(!u)return '';if(u.herstel)return `De beurt van ${esc(u.beurt)} is overgeslagen.`;
   if(!s.kerst&&u.overgeslagen)return `${esc(u.beurt)} sloeg deze kaart over (−1 punt) en pakt een nieuwe.`;
   if(!s.kerst&&u.hitster_win)return `${esc(u.beurt)} ${u.weetniet?'wist het niet':u.gelegd?'legde hem fout':'legde hem niet'}. HITSTER! ${esc(u.hitster_win)} had de goede plek: de kaart is voor ${esc(u.hitster_win)}.`+muntTekst({...u,hitster:(u.hitster||[]).filter(x=>x.eenheid!==u.hitster_win)});
   return uitslagGewoon(s,u)+(s.kerst?'':muntTekst(u))}
@@ -872,12 +907,11 @@ function renderLijn(){
       +(L.length?`<h2 style="font-size:24px">${wij?'Muzieklijn van '+esc(s.ik):'Jouw muzieklijn'}</h2><div class="lrow">${L.map(c=>lcard(c)).join('<div class="gap dim" aria-hidden="true"></div>')}</div>`:'');
     if($('lStart'))$('lStart').onclick=()=>startGame();
     if(s.winnaar===s.ik)confetti();return}
-  if(!L.length&&s.actief){
-    const mee=s.eenheden||[];
-    b.innerHTML=`<div class="stage"><div class="k">NIEUW SPEL · SPELEN TOT ${s.doel} KAARTEN</div><h3>${wij?'Kies jullie startkaart':'Kies je startkaart'}</h3>
+  if(!L.length){
+    b.innerHTML=`<div class="stage"><div class="k">${s.kerst?'KERST-EDITIE':'SPELEN TOT '+s.doel+' KAARTEN'}</div><h3>${wij?'Kies jullie startkaart':'Kies je startkaart'}</h3>
       <p class="hl">Pak een kaartje van de stapel. Scan de QR-code of typ het nummer rechtsonder op de voorkant, en leg het kaartje met het jaartal naar boven voor ${wij?'jullie':'je'} neer.</p>
       <div class="row" style="margin-top:12px"><button class="btn gold" id="sScan">Scan het kaartje</button><input id="sNr" type="number" inputmode="numeric" min="1" max="${SONGS.length}" aria-label="Nummer van je startkaart" placeholder="nr" style="width:90px"><button class="btn ghost sm" id="sGo">Leg neer</button></div>
-      ${mee.length?`<p class="hl" style="margin-top:12px">Doen al mee: ${mee.map(esc).join(', ')}</p>`:''}</div>`;
+      </div>${wachtBox(s)}`;kzWire($('lijnBox'));
     $('sScan').onclick=openScan;
     $('sGo').onclick=()=>{const n=+$('sNr').value;if(n>=1&&n<=SONGS.length)startKaart(n-1);else toast('Kies een nummer van 1 tot en met '+SONGS.length)};
     $('sNr').addEventListener('keydown',e=>{if(e.key==='Enter')$('sGo').click()});return}
@@ -945,12 +979,12 @@ function renderLijn(){
   }
   tl+='</div>';
   if(kerstWacht)tl=`<div class="weeted wacht" style="margin:0 0 10px">${s.titel_ok===false?'Artiest of titel niet goed: deze kaart mag je niet leggen.':'Noem eerst hardop artiest en titel. Keurt de spelleider ze goed, dan mag je de kaart leggen.'}</div>`+tl;
-  b.innerHTML=st+`<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:24px">${wij?'Muzieklijn van '+esc(s.ik):'Jouw muzieklijn'}</h2><span style="font-size:12px;font-weight:800;color:var(--mut)">${plek?'lager → #1':'oud → nieuw'} · ${L.length} ${s.kerst?'kaart'+(L.length===1?'':'en')+' · '+(((s.stand||[]).find(x=>x.naam===s.ik)||{}).punten||0)+' punten':'van '+s.doel+' · '+(s.munten_ik??0)+' punt'+(s.munten_ik===1?'':'en')}</span></div>${tl}${hintsHTML(s)}${koopHTML(s)}${claimHTML(s)}`;
+  b.innerHTML=st+`<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:24px">${wij?'Muzieklijn van '+esc(s.ik):'Jouw muzieklijn'}</h2><span style="font-size:12px;font-weight:800;color:var(--mut)">${plek?'lager → #1':'oud → nieuw'} · ${L.length} ${s.kerst?'kaart'+(L.length===1?'':'en')+' · '+(((s.stand||[]).find(x=>x.naam===s.ik)||{}).punten||0)+' punten':'van '+s.doel+' · '+(s.munten_ik??0)+' punt'+(s.munten_ik===1?'':'en')}</span></div>${tl}${hintsHTML(s)}${koopHTML(s)}${claimHTML(s)}${s.nr===0&&s.fase!=='einde'?wachtBox(s):''}${herstelSpeler(s)}`;
   b.querySelectorAll('[data-gap]').forEach(el=>el.onclick=async()=>{const g=+el.dataset.gap;if(S2.fase==='stelen')S2.stel_gap=g;else S2.gelegd={gap:g,door:me};renderLijn();
     try{const ok=await rpc('kh_leg_kaart',{p_token:tok(),p_nr:S2.nr,p_gap:g});if(!ok)toast('Te laat: de kaart is al omgedraaid');poll(true)}catch(e){toast('Leggen lukte niet: '+e.message)}});
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('lWeet',drukWeet);on('lKlok',klokStart);on('tGoed',()=>titelOordeel(true));on('tFout',()=>titelOordeel(false));
-  on('lFlip',()=>omdraaien(false));on('lDunno',()=>omdraaien(true));on('lSkip',overslaan);
+  on('lFlip',()=>omdraaien(false));on('lDunno',()=>omdraaien(true));on('lSkip',overslaan);kzWire(b);herstelWire();
   b.querySelectorAll('[data-hit]').forEach(el=>el.onclick=()=>{HSEL=HSEL===+el.dataset.hit?null:+el.dataset.hit;renderLijn()});
   on('lHit',async()=>{if(HSEL==null)return;const g=HSEL;try{await rpc('kh_hitster_zet',{p_token:tok(),p_nr:S2.nr,p_gap:g});HSEL=null;toast('HITSTER! Je punt ligt');poll(true)}catch(e){toast(e.message)}});
   on('lKoop',async()=>{const n=+$('lKoopNr').value;if(!(n>=1&&n<=SONGS.length)){toast('Kies een nummer van 1 tot en met '+SONGS.length);return}
@@ -982,6 +1016,16 @@ function koopHTML(s){if(s.kerst||!s.actief||s.fase==='einde'||!(s.rij||[]).lengt
     <div class="row"><input id="lKoopNr" type="number" inputmode="numeric" min="1" max="${SONGS.length}" placeholder="nr" aria-label="Kaartnummer om te kopen" style="width:90px"><button class="btn gold sm" id="lKoop">Koop</button></div></div>`}
 function claimHTML(s){const u=s.uitslag;if(s.kerst||s.beheer||!u||!['onthuld','einde'].includes(s.fase)||u.overgeslagen||u.munt||u.beurt!==s.ik)return '';
   return `<div class="hbox"><p class="hl" style="margin:0 0 8px">Noemde ${s.teams?'jullie':'je'} artiest en titel goed? Dan krijg${s.teams?'en jullie':' je'} 1 punt (hooguit 5).</p><button class="btn ghost sm" id="lClaim">Ja, artiest en titel waren goed</button></div>`}
+function kzWire(box){if(!box)return;box.querySelectorAll('.kzwrap [data-k]').forEach(e=>e.onclick=async()=>{try{await kzZet(e.dataset.k,kzVal(e.dataset.v));renderLijn();poll(true)}catch(err){toast(err.message)}})}
+/* Herstelknop: een vastgelopen beurt overslaan (spelleider in Beheer; zonder spelleider de speler aan de beurt). */
+let HERSTEL_ASK=false;
+function herstelNodig(s){return !!(s&&s.actief&&(['plaatsen','stelen'].includes(s.fase)||(s.kerst&&s.stap&&!['klaar','finale','uitslag'].includes(s.stap.stap))))}
+function herstelKnop(){return HERSTEL_ASK?`<div class="confirm">Deze beurt overslaan? De kaart telt als gespeeld en de volgende is aan de beurt.<div class="row" style="margin-top:8px"><button class="btn sm" id="hJa">Ja, overslaan</button><button class="btn ghost sm" id="hNee">Nee</button></div></div>`
+  :`<button class="lnk" id="hVraag" style="margin-top:14px">Loopt deze beurt vast? Sla de beurt over</button>`}
+function herstelSpeler(s){return !s.beheer&&s.beurt===s.ik&&herstelNodig(s)?`<div>${herstelKnop()}</div>`:''}
+function herstelWire(){const re=()=>{if(curView==='vBeheer')renderBeheerCard();else renderLijn()};
+  if($('hVraag'))$('hVraag').onclick=()=>{HERSTEL_ASK=true;re()};if($('hNee'))$('hNee').onclick=()=>{HERSTEL_ASK=false;re()};
+  if($('hJa'))$('hJa').onclick=async()=>{HERSTEL_ASK=false;try{const r=await rpc('kh_admin_herstel',{p_token:tok()});stopAudio();toast(r&&r.herstel?'De beurt is overgeslagen':'Er was niets om over te slaan');poll(true)}catch(e){toast(e.message)}re()}}
 async function overslaan(){try{await rpc('kh_overslaan',{p_token:tok(),p_nr:S2.nr});stopAudio();toast('Overgeslagen: pak een nieuwe kaart');poll(true)}catch(e){toast(e.message)}}
 async function omdraaien(snelste){try{const r=await rpc('kh_omdraaien',{p_token:tok(),p_snelste:snelste});if(!r||r.winnaar!==undefined||!r.snelste)stopAudio();poll(true);
   if(r&&!r.goed&&r.snelste&&r.winnaar===undefined)toast(r.snelste+' krijgt de beurt');else if(r&&r.winnaar)toast('De kaart is voor '+r.winnaar)}catch(e){toast(e.message)}}
@@ -1061,6 +1105,7 @@ function renderBeheerCard(){
   if(s&&s.kerst){kerstLiveWire();kerstStapWire()}if($('tGoed'))$('tGoed').onclick=()=>titelOordeel(true);if($('tFout'))$('tFout').onclick=()=>titelOordeel(false);
   const showCard=live?sp.song:cardId;
   if(showCard!=null){if(cardId!==showCard&&live){cardId=showCard}mountPlayer($('bSlot'));$('kTitle').textContent='Kaart '+(cardId+1);$('kSub').textContent='Afspelen zonder titel, voor op de tv of de speaker.';updProg();renderFallback()}else parkPlayer();
+  if(herstelNodig(s)){c.insertAdjacentHTML('beforeend',`<div>${herstelKnop()}</div>`);herstelWire()}
   renderFacts();renderPunten();
 }
 function renderPunten(){
@@ -1079,18 +1124,17 @@ function renderPunten(){
 function renderSpel(){
   const b=$('bSpel'),s=S2,sp=SP||{};if(!s)return;
   const R=sp.rijen||{}, names=s.actief?(s.eenheden||[]).slice():[], k={beheer:s.beheer,modus:s.modus,teams:s.teams,doel:s.doel,kerst:!!s.kerst,kerst_weet:!!s.kerst_weet};
-  b.innerHTML=kzHTML(k,false,true)+
-    `<p class="kznote">${k.kerst?'Kerst-editie: op plek in de familielijst, met jou als spelleider; finale zodra iemand 8 kaarten goed heeft. ':''}Nieuwe keuzes gelden vanaf het volgende spel.</p>
-    ${names.length?`<div class="plist">${names.sort().map(n=>`<div>${esc(n)}<span class="mut" style="font-weight:600">${(R[n]||[]).length?`${R[n].length} kaart${R[n].length===1?'':'en'}`:'kiest een startkaart…'}</span><span class="s">${s.fase==='plaatsen'&&s.beurt===n?'<span style="color:var(--goldl)">aan de beurt</span>':s.volgende===n&&s.fase!=='plaatsen'?'<span class="mut">volgende</span>':''}</span></div>`).join('')}</div>`:'<p class="mut">Nog geen spel gestart.</p>'}
+  const bezig=s.actief&&s.nr>0&&s.fase!=='einde';
+  b.innerHTML=kzHTML(k,bezig,true)+
+    `<p class="kznote">${k.kerst?'Kerst-editie: op plek in de familielijst, met jou als spelleider; finale zodra iemand 8 kaarten goed heeft. ':''}${bezig?'Het spel is begonnen: keuzes aanpassen kan weer na een nieuw spel.':'Zolang er nog geen kaart gespeeld is, gelden je keuzes meteen.'}</p>
+    ${!bezig&&s.fase!=='einde'?`<p style="margin:12px 0 0;font-weight:800">Wachtkamer</p>${wachtHTML(s)}<p class="hl">Spelers loggen in en leggen hun startkaart. Iedereen er? Leg dan de eerste kaart voor.</p>`:''}
+    ${bezig||s.fase==='einde'?(names.length?`<div class="plist">${names.sort().map(n=>`<div>${esc(n)}<span class="mut" style="font-weight:600">${(R[n]||[]).length?`${R[n].length} kaart${R[n].length===1?'':'en'}`:'kiest een startkaart…'}</span><span class="s">${s.fase==='plaatsen'&&s.beurt===n?'<span style="color:var(--goldl)">aan de beurt</span>':s.volgende===n&&s.fase!=='plaatsen'?'<span class="mut">volgende</span>':''}</span></div>`).join('')}</div>`:''):''}
     ${s.teams?`<p style="margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut)">Teams</p><p style="margin:0;font-size:14px">${Object.entries(sp.leden||{}).map(([n,t])=>esc(n)+' → '+esc(t)).join(' · ')||'Nog niemand heeft een team gekozen.'}</p>`:''}
-    <div class="row" style="margin-top:12px"><button class="btn ${names.length?'ghost':'gold'}" id="bStart">Start nieuw spel</button></div>
-    ${startAsk?`<div class="confirm">Alle muzieklijnen wissen? Daarna legt ${s.teams?'elk team':'iedereen'} zelf een nieuwe startkaart.<div class="row" style="margin-top:8px"><button class="btn sm" id="bStartYes">Ja, start</button><button class="btn ghost sm" id="bStartNo">Nee</button></div></div>`:''}`;
-  b.querySelectorAll('[data-k]').forEach(e=>e.onclick=async()=>{const key=e.dataset.k,val=kzVal(e.dataset.v);const n={...k,[key]:val};
-    try{if(key==='kerst_weet')await rpc('kh_zet_kerst_weet',{p_token:tok(),p_aan:val});
-      else if(key==='kerst'){await rpc('kh_zet_kerst',{p_token:tok(),p_aan:val});if(val){n.beheer=true;n.modus='plek';await zetPlekken()}}
-      else if(key==='doel')await rpc('kh_zet_doel',{p_token:tok(),p_doel:val});else await rpc('kh_zet_keuzes',{p_token:tok(),p_beheer:n.beheer,p_modus:n.modus,p_teams:n.teams});
-      if(key==='modus'&&val==='plek')await zetPlekken();S2={...S2,...n};renderSpel();poll(true)}catch(err){toast(err.message)}});
-  $('bStart').onclick=()=>{if(names.length){startAsk=true;renderSpel()}else startGame()};
+    ${s.actief&&(s.nr>0||names.length)?`<div class="row" style="margin-top:12px"><button class="btn ${s.fase==='einde'?'gold':'ghost'}" id="bStart">${s.nr>0?'Nieuw spel':'Opnieuw beginnen'}</button></div>`:''}
+    ${startAsk?`<div class="confirm">Alle muzieklijnen wissen? Iedereen blijft in de wachtkamer en legt een nieuwe startkaart.<div class="row" style="margin-top:8px"><button class="btn sm" id="bStartYes">Ja, start</button><button class="btn ghost sm" id="bStartNo">Nee</button></div></div>`:''}`;
+  if(bezig&&k.kerst)b.querySelectorAll('[data-k="kerst_weet"]').forEach(x=>x.disabled=false);
+  b.querySelectorAll('[data-k]').forEach(e=>e.onclick=async()=>{try{await kzZet(e.dataset.k,kzVal(e.dataset.v));renderSpel();poll(true)}catch(err){toast(err.message)}});
+  if($('bStart'))$('bStart').onclick=()=>{if(names.length){startAsk=true;renderSpel()}else startGame()};
   if($('bStartYes'))$('bStartYes').onclick=()=>{startAsk=false;startGame()};
   if($('bStartNo'))$('bStartNo').onclick=()=>{startAsk=false;renderSpel()};
 }
@@ -1099,7 +1143,7 @@ async function startGame(){
   if(s.modus==='plek'&&isAdmin()){if(!await zetPlekken()){toast('De uitslag is nodig voor het spel op plek');return}}
   if(s.kerst&&isAdmin()){try{await rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()})}catch(e){toast('Aanwijzingen maken lukte niet: '+e.message);return}}
   KUSED={};
-  try{await rpc('kh_start',{p_token:tok(),p_start:[]});toast('Spel gestart: '+(s.teams?'elk team legt':'iedereen legt')+' nu zelf een startkaart');poll(true)}catch(e){toast('Starten lukte niet: '+e.message)}
+  try{await rpc('kh_start',{p_token:tok(),p_start:[]});toast('Nieuw spel: '+(s.teams?'elk team legt':'iedereen legt')+' nu een nieuwe startkaart');poll(true)}catch(e){toast('Starten lukte niet: '+e.message)}
 }
 function renderBeheer(){
   if(!S)return;
@@ -1360,20 +1404,38 @@ function rolNaam(st,s){const namen=(s.eenheden||[]).filter(u=>u!==st.voor);if(na
 setInterval(()=>{const st=S2&&S2.stap;if(!st||!st.eind)return;const left=Math.max(0,Math.ceil(((st.restAt||0)-Date.now())/1000));document.querySelectorAll('.tmdown').forEach(e=>{e.textContent=left;e.classList.toggle('laag',left<=5)})},250);
 
 /* ---------- scorebord (tv) ---------- */
+/* Wachtkamer: wie ingelogd is, staat erin (ook na een nieuw spel). ✓ = startkaart ligt. */
+function wachtHTML(s,groot){const L=s.lobby||[],nn=s.nog_niet||[];
+  return `<div class="wkam${groot?' groot':''}">${L.length?L.map(x=>`<span class="${x.kaart?'ok':''}${x.hier?'':' weg'}">${x.kaart?'✓ ':''}${esc(x.naam)}${s.teams&&x.eenheid&&x.eenheid!==x.naam?' · '+esc(x.eenheid):''}</span>`).join(''):'<span class="weg">Nog niemand ingelogd</span>'}</div>
+    <p class="hl" style="margin-top:6px${groot?';font-size:20px':''}">✓ = startkaart ligt${nn.length?` · Nog niet ingelogd: ${nn.map(esc).join(', ')}`:''}</p>`}
+function wachtBox(s){return `<div class="hbox"><p style="margin:0;font-weight:800">Wachtkamer</p>${wachtHTML(s)}${!s.beheer?kzBox(s):'<p class="hl">De spelleider legt de eerste kaart voor als iedereen er is.</p>'}</div>`}
+/* Spelkeuzes in de wachtkamer (spel zonder spelleider): gelden meteen zolang er nog geen kaart gespeeld is. */
+function kzBox(s){const k={beheer:s.beheer,modus:s.modus,teams:s.teams,doel:s.doel,kerst:!!s.kerst,kerst_weet:!!s.kerst_weet};
+  return `<div class="kzwrap" style="margin-top:10px"><p class="kzt">Zo spelen we</p>${kzHTML(k,false,false)}<p class="kznote">Iedereen kan dit aanpassen tot de eerste kaart gespeeld is.</p></div>`}
+async function kzZet(key,val){const s=S2,k={beheer:s.beheer,modus:s.modus,teams:s.teams,doel:s.doel,kerst:!!s.kerst,kerst_weet:!!s.kerst_weet},n={...k,[key]:val};
+  if(key==='kerst_weet')await rpc('kh_zet_kerst_weet',{p_token:tok(),p_aan:val});
+  else if(key==='kerst'){await rpc('kh_zet_kerst',{p_token:tok(),p_aan:val});if(val){n.beheer=true;n.modus='plek';await zetPlekken();try{await rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()});HINTS_OK=true}catch(e){}}}
+  else if(key==='doel')await rpc('kh_zet_doel',{p_token:tok(),p_doel:val});else await rpc('kh_zet_keuzes',{p_token:tok(),p_beheer:n.beheer,p_modus:n.modus,p_teams:n.teams});
+  if((key==='modus'&&val==='plek'))await zetPlekken();
+  if(s.actief&&s.nr===0&&['modus','kerst'].includes(key)){const j={};SONGS.forEach((x,i)=>j[i]=x[2]);try{await rpc('kh_admin_herleg',{p_token:tok(),p_jaren:j})}catch(e){toast(e.message)}}
+  S2={...S2,...n}}
 function renderBord(){
-  if(!S||!S2)return;const v=S.vraag;if(S2.fase==='einde'&&S2.winnaar&&renderBord.w!==S2.nr){renderBord.w=S2.nr;confetti()}
+  if(!S||!S2)return;
+  {let q=$('bordQr');const toon=S2.actief&&S2.nr>0&&S2.fase!=='einde';if(toon&&!q){q=document.createElement('div');q.id='bordQr';q.className='bord-qr';q.innerHTML=QR_SVG+'Doe mee';$('vBord').appendChild(q)}
+   if(q)q.classList.toggle('hide',!toon||curView!=='vBord')}const v=S.vraag;if(S2.fase==='einde'&&S2.winnaar&&renderBord.w!==S2.nr){renderBord.w=S2.nr;confetti()}
   const kb=S2.kerst?kerstBordHTML(S2):null;
   $('bordBox').innerHTML=(kb?kb:S.nr&&v&&S.open?`<h2 class="big">${esc(v.tekst)}</h2><div class="sub">${S.aantal} antwoord${S.aantal===1?'':'en'} binnen</div>`
     :S2.fase==='einde'&&S2.winnaar?winnaarHTML(S2,true)
     :S2.fase==='plaatsen'?`<h2 class="big">${esc(S2.beurt)} ${S2.teams?'zijn':'is'} aan de beurt</h2><div class="sub">${!S2.speelt?'Het nummer begint zo…':(S2.weet||[]).length?(S2.weet.length===1?'1 speler weet het':S2.weet.length+' spelers weten het'):'Wie weet het nummer?'}${!S2.kerst&&(S2.hitster||[]).length?' · HITSTER! '+S2.hitster.map(x=>esc(x.eenheid)).join(', '):''}</div>`
     :S2.fase==='stelen'?`<h2 class="big">${esc(S2.stelnaam)} mag het proberen</h2><div class="sub">Artiest, titel én de goede plek in de eigen lijn</div>`
-    :S2.actief&&S2.nr===0?`<h2 class="big">Kies een startkaart</h2><div class="sub">${(S2.eenheden||[]).length?'Doen mee: '+S2.eenheden.map(esc).join(', '):'Pak een kaartje van de stapel'}</div>`
+    :(!S2.actief||S2.nr===0)&&S2.fase!=='einde'?`<h2 class="big">Doe mee met Familie Hits</h2><div class="lobby-qr"><div class="qr" role="img" aria-label="QR-code naar het spel">${QR_SVG}</div>
+       <div style="text-align:left;max-width:520px"><div class="sub" style="margin:0 0 8px">Scan de code, tik op je naam en leg je startkaart.</div><div class="sub" style="font-size:18px;opacity:.8">${esc(SPEL_URL.replace('https://',''))}</div></div></div>${wachtHTML(S2,true)}`
     :S.nr&&v?`<h2 class="big">${esc(v.tekst)}</h2><div class="sub">${v.goed?'Antwoord: '+esc(v.goed):'Gesloten'}</div>`:`<h2 class="big">Familie Hits</h2><div class="sub">Het spel begint zo</div>`)+
     `${S2.actief?`<p class="bdoel">${S2.kerst?'Kerst-editie · finale bij 8 kaarten':'Spelen tot '+S2.doel+' kaarten'}</p>`:''}<div class="bboard">${gewoneStand(S2.stand).map((x,i)=>`<div class="${gedrukt(x.naam)?'rang':''}"><span class="r">${i+1}</span>${nmHTML(x.naam)}<span style="font:600 16px Nunito,sans-serif;color:var(--mut);margin-left:12px">${x.kaarten} kaart${x.kaarten===1?'':'en'} · ${S2.kerst?x.punten:(x.munten??0)} punt${(S2.kerst?x.punten:x.munten)===1?'':'en'}</span><span class="p">${S2.kerst?x.punten:x.kaarten}</span></div>`).join('')}</div>`;
 }
 
 /* ---------- verversen ---------- */
-let pollT=null, busy=false;
+let pollT=null, busy=false, HIER_T=0, HINTS_OK=false;
 async function poll(now){
   clearTimeout(pollT);
   if(sess&&!busy&&(curView==='vSpeel'||curView==='vBeheer'||curView==='vBord')){
@@ -1382,8 +1444,12 @@ async function poll(now){
       if(S&&r.nr!==S.nr)myPick=null;
       S=r;S2=r2;t0=Date.now();if(S2&&S2.stap&&S2.stap.rest!=null)S2.stap.restAt=Date.now()+S2.stap.rest;
       if(isAdmin()){try{const [an,sp]=await Promise.all([S.nr?rpc('kh_admin_antwoorden',{p_token:tok(),p_nr:S.nr}):Promise.resolve([]),rpc('kh_admin_rijen',{p_token:tok()})]);A_ans=an||[];SP=sp;if(SP&&!SP.plekken&&!zetPlekken.bezig){zetPlekken.bezig=1;zetPlekken(true).finally(()=>{zetPlekken.bezig=0})}}catch(e){}}
+      poll.fout=0;
+      if(curView==='vSpeel'&&Date.now()-HIER_T>15000){HIER_T=Date.now();rpc('kh_hier',{p_token:tok()}).catch(()=>{})}
+      if(isAdmin()&&S2.kerst&&S2.nr===0&&!HINTS_OK){HINTS_OK=true;rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()}).catch(()=>{HINTS_OK=false})}
       if(curView==='vSpeel')renderSpeel();else if(curView==='vBeheer')renderBeheer();else renderBord();
-    }catch(e){}
+    }catch(e){poll.fout=(poll.fout||0)+1;
+      if(!S2&&poll.fout>=3&&curView==='vSpeel'&&sess)$('qBox').innerHTML='<div class="qcard"><div class="wait"><h2 style="color:#2a0a10">Geen verbinding</h2><p style="color:#5a3a40">We blijven het proberen. Werkt het niet, tik dan onderaan op "Ik ben iemand anders" en log opnieuw in.</p></div></div>'}
     busy=false}
   pollT=setTimeout(poll,document.hidden?8000:(S2&&S2.fase==='plaatsen'?800:2000));
 }
