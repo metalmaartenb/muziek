@@ -1266,7 +1266,8 @@ function computeRank(all){
   SONGS.forEach((_,i)=>{sc[i]=BY[i].reduce((a,p)=>a+ownPts(all[p],i),0);ex[i]=0;swp[i]=0});
   done.forEach(p=>{const st=all[p];Object.entries((st.sw&&st.sw.pts)||{}).forEach(([i,v])=>{if(i in swp)swp[i]+=v});
     (st.final||[]).slice(0,100).forEach((i,k)=>{if(!(i in sc)||BY[i].includes(p))return;sc[i]+=tier(k+1);ex[i]+=100-k})});
-  const order=SONGS.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||ex[b]-ex[a]||swp[b]-swp[a]);
+  const vo={},big=1e9;(all._volgorde||[]).forEach((i,k)=>{if(!(i in vo))vo[i]=k});   // gelijke punten: volgorde die Maarten op de site koos
+  const order=SONGS.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||((a in vo?vo[a]:big)-(b in vo?vo[b]:big))||ex[b]-ex[a]||swp[b]-swp[a]);
   const pos={};order.forEach((i,k)=>pos[i]=k+1);
   return {order,pos,done:done.length,names:done};
 }
