@@ -3113,7 +3113,7 @@ const bhStore={
   async reset(u){ if(this.live()) return bhRpc("fam_admin_reset",{p_token:bhSess.token,p_name:u}); try{ localStorage.removeItem(this.key(u)); }catch(e){} }
 };
 let bhSaveT=null;
-function bhSave(){ if(!BHS||!bhUser) return; BHS.updated=new Date().toISOString(); bhStore.save(bhUser,BHS); }   // direct opslaan (eerder met vertraging: uitloggen kon de laatste stap kwijtraken)
+function bhSave(){ if(!BHS||!bhUser||BH_KLAAR) return; BHS.updated=new Date().toISOString(); bhStore.save(bhUser,BHS); }   // direct opslaan (eerder met vertraging: uitloggen kon de laatste stap kwijtraken)
 function bhNew(u){ const own=new Set(bhOwn(u)), pts={};        // eigen nummers (ook als een ander ze inbracht) doen in je eigen lijst niet mee
   const order=shuffle(bhSongs().map((s,i)=>i).filter(i=>!own.has(i)));
   return {v:1,user:u,stage:"intro",own:null,sw:{order,i:0,pts},duel:null,hist:[],top10:[],rank:[],final:[],updated:null}; }
@@ -3169,7 +3169,11 @@ async function viewBohm(){
     bhDemo=true; bhSongsCache=null; bhUser=w.value;
     try{ sessionStorage.setItem("bohm-user",bhUser); sessionStorage.setItem("bohm-demo",bhDemo?"1":"0"); }catch(e){}
     viewBohm(); window.scrollTo(0,0); }); }
-function bhRender(){ const st=BHS.stage;
+/* de lijst is vastgezet (Maarten, 22 dec 2026): niemand kan nog stemmen; wie inlogt ziet alleen deze melding. Beheer blijft werken. */
+const BH_KLAAR=true;
+function bhGesloten(){ app.innerHTML=bhBar("De lijst is klaar")+bhHead("De lijst is klaar.","We beginnen de top 100 op kerstavond in Style.")+`
+    <p class="fam-greet">Fijne feestdagen en tot kerstavond!</p>`; bhWireBar(); }
+function bhRender(){ const st=BHS.stage; if(BH_KLAAR) return bhGesloten();
   if(st==="intro") return bhIntro(); if(st==="own") return bhOwnRank(); if(st==="swipe") return bhSwipe(); if(st==="duel") return bhDuel();
   if(st==="top10") return bhTop10(); if(st==="border") return bhBorder(); return bhDone(); }
 
@@ -3389,9 +3393,9 @@ async function bhAdmin(cached){ if(!bhIsAdmin()) return; let all; if(cached) all
   app.innerHTML=`<div class="eyebrow">Familie top 100 · beheer${bhDemo?" · testmodus":""}</div><h1 style="margin-top:10px">Overzicht</h1>
     <p class="lede">Alleen voor jou. ${bhDemo?"In de testversie zie je alleen wat in deze browser is gedaan.":""}</p>
     <div class="nl-actions" style="margin-top:0"><button class="btn ghost" type="button" id="bh-mine">← Terug naar mijn eigen lijst</button><button class="btn ghost" type="button" id="bh-allsongs">Alle ingebrachte nummers (${bhSongs().length})</button><button class="btn ghost" type="button" id="bh-xlsx">Exporteren als Excel</button></div>
-    <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><button type="button" class="title bh-pname" data-person="${p}" title="Bekijk de lijst van ${p}">${p}</button><small>${bhOwn(p).length} nummers ingebracht${all[p]&&all[p].updated?` · laatst bezig ${new Date(all[p].updated).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="val">${stat(p)}${all[p]?` <button type="button" class="btn ghost sm bh-rs" data-reset="${p}">Wissen</button>`:""}</span></li>`).join("")}</ol></div>
+    <div class="cards" style="margin-top:12px"><div class="card"><h2>Voortgang</h2><ol>${BH_PEOPLE.map(p=>`<li><span><button type="button" class="title bh-pname" data-person="${p}" title="Bekijk de lijst van ${p}">${p}</button><small>${bhOwn(p).length} nummers ingebracht${all[p]&&all[p].updated?` · laatst bezig ${new Date(all[p].updated).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`:""}</small></span><span class="val">${stat(p)}${all[p]&&!BH_KLAAR?` <button type="button" class="btn ghost sm bh-rs" data-reset="${p}">Wissen</button>`:""}</span></li>`).join("")}</ol></div>
       <div class="card"><h2>Zo wordt geteld</h2><p>Elk ingebracht nummer krijgt punten van wie het inbracht: ${BH_OWN_PTS}, of als die zijn 35 rangschikte ${bhOwnTier(1)} (plek 1–10), ${bhOwnTier(11)} (11–25) of ${bhOwnTier(35)} (26–35); samen altijd 420. Daarnaast maakt iedereen een top 100 uit de nummers van de anderen: plek 1–10 = 10 punten, 11–20 = 9 … 91–100 = 1 punt. Bij gelijke stand beslissen de precieze plekken (plek 1 telt zwaarder dan plek 10), daarna de swipepunten.</p><p>${done.length} van ${BH_PEOPLE.length} lijsten zijn klaar.</p></div></div>
-    <h2 style="margin-top:28px">De Familie top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":""}</h2>
+    <h2 style="margin-top:28px">De Familie top 100 ${done.length<BH_PEOPLE.length?"(tussenstand)":BH_KLAAR?"· vastgezet":""}</h2>
     <p class="muted bh-tie-uitleg">Nummers met <b>gelijke punten</b> hebben een gouden streep. Met ▲ ▼ zet je ze binnen dezelfde punten op de goede plek; dat wordt meteen opgeslagen.${eigenVolg?` <button type="button" class="btn ghost sm" id="bh-tie-reset">Gelijke punten weer automatisch</button>`:""}</p>
     ${fam.length?`<div class="rows">${fam.map((i,k)=>{ const s=songs[i]; return (k===BH_TOP?`<div class="rc-cut">Hier eindigt de Familie top 100 · daaronder plek ${BH_TOP+1}–${fam.length}</div>`:"")+`<div class="nl-row bh-adm${k>=BH_TOP?" rc-out":""}${nSc[sc[i]]>1?" bh-gelijk":""}"><span class="pos">${k+1}</span><span class="nl-rt"><b>${esc(s.t)}</b><small>${esc(s.a)} · ingebracht door ${s.by.join(" en ")}</small></span><span class="bh-per">${BH_PEOPLE.filter(p=>s.by.includes(p)||done.includes(p)).map(p=>s.by.includes(p)?`<span class="own" title="${p} bracht dit in">${bhIni(p)} ★${bhOwnPts(all[p],i)}</span>`:`<span title="${p}: plek ${per[i][p]||"–"}">${bhIni(p)} ${per[i][p]||"–"}</span>`).join("")}</span><span class="pts">${sc[i]}${nSc[sc[i]]>1?`<span class="bh-tie"><button type="button" class="bh-tb" data-tie="${k}" data-dir="-1" title="Eén plek omhoog"${k>0&&sc[fam[k-1]]===sc[i]?"":" disabled"}>▲</button><button type="button" class="bh-tb" data-tie="${k}" data-dir="1" title="Eén plek omlaag"${k<fam.length-1&&sc[fam[k+1]]===sc[i]?"":" disabled"}>▼</button></span>`:""}</span></div>`; }).join("")}</div>`:'<p class="muted">Nog niemand is klaar.</p>'}
     ${bhDemo?`<div class="nl-actions"><button class="btn ghost sm" type="button" id="bh-wipe">Testgegevens in deze browser wissen</button></div>`:""}`;
