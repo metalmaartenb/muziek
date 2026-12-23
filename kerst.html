@@ -312,6 +312,8 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .belknop:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6312,0 0 0 5px rgba(246,217,139,.22)}.belknop .bell{width:42px;height:42px;color:#5e0716}
 .belkaart.wacht .bell{animation:ring 1.1s ease-in-out infinite}.belkaart .row{margin-top:10px}
 .kkv{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--snow);color:var(--ink)}.kkv small{font-weight:800;color:#a50f2a}.kkv p{margin:2px 0 6px}.kkv .q{padding:0;font-size:17px;font-weight:800;line-height:1.3}.kkv .o{font-size:14px;color:#6b3a42}.kkv .a{font-size:14px;color:#0f5a35}
+.versie{margin:0;padding:0 0 22px;text-align:center;font-size:12px;color:var(--mut)}
+.nieuwv{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;margin:auto;max-width:460px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 18px;border-radius:18px;background:var(--snow);color:var(--ink);font-weight:800;box-shadow:0 0 0 3px var(--gold),0 14px 34px rgba(0,0,0,.5)}.nieuwv.hide{display:none}
 .uitbalk{display:flex;justify-content:center;padding-top:28px;padding-bottom:28px}
 .vakrij{display:flex;justify-content:flex-end;margin-bottom:12px}
 .bgrid .panel h3.vk{margin:0;flex:1;min-width:0}
@@ -485,6 +487,8 @@ button.die{cursor:pointer}.dice{display:flex;gap:8px;flex-wrap:wrap}
 
 <section id="vMsg" class="wrap hide"><div class="panel msg" id="msgBox"></div></section>
 <footer class="wrap uitbalk hide" id="uitBalk"><button class="btn ghost sm" id="logout">Uitloggen</button></footer>
+<p class="versie" id="versie"></p>
+<div class="nieuwv hide" id="nieuwV"><span>Er is een nieuwe versie van het spel.</span><button class="btn gold sm" id="nieuwVk">Nu verversen</button></div>
 </main>
 <dialog id="uitleg" aria-labelledby="uitlegT"><h2 id="uitlegT">Zo speel je Familie Hits</h2>
   <ol class="uitl">
@@ -2042,6 +2046,20 @@ function frame(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,25
   for(const f of flakes){f.y+=f.s*devicePixelRatio;f.x+=Math.sin(t/1600+f.w)*0.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
   requestAnimationFrame(frame)}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(frame);
+
+/* ---------- nieuwe versie ----------
+   versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
+const VERSIE='23 dec 22:50:57';
+$('versie').textContent='Versie '+VERSIE;
+function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
+async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
+  let v='';try{const r=await fetch('versie.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;v=(await r.text()).trim()}catch(e){return}
+  if(!v||v.length>40||v===VERSIE){$('nieuwV').classList.add('hide');return}
+  const [pv,pt]=String(ss.get('kh-vpoging')||'').split('|');if(pv===v&&Date.now()-pt<120000)return;   // net geprobeerd: de site loopt nog even achter
+  $('nieuwVk').onclick=()=>versVernieuw(v);
+  const e=document.activeElement,typt=e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName),s=S2||{},bezig=A.playing||goudStil.aan||s.film||s.goud||s.onthul!=null;
+  if(performance.now()<8000&&!typt||(curView!=='vBeheer'&&!typt&&!bezig&&!TEST))versVernieuw(v);else $('nieuwV').classList.remove('hide')}
+setTimeout(versCheck,1500);setInterval(versCheck,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)versCheck()});
 
 /* ---------- start ---------- */
 cardId=readCard();
