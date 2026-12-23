@@ -314,6 +314,8 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .kkv{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--snow);color:var(--ink)}.kkv small{font-weight:800;color:#a50f2a}.kkv p{margin:2px 0 6px}.kkv .q{padding:0;font-size:17px;font-weight:800;line-height:1.3}.kkv .o{font-size:14px;color:#6b3a42}.kkv .a{font-size:14px;color:#0f5a35}
 .versie{margin:0;padding:0 0 22px;text-align:center;font-size:12px;color:var(--mut)}
 .nieuwv{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;margin:auto;max-width:460px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 18px;border-radius:18px;background:var(--snow);color:var(--ink);font-weight:800;box-shadow:0 0 0 3px var(--gold),0 14px 34px rgba(0,0,0,.5)}.nieuwv.hide{display:none}
+.stand .hand{display:flex;align-items:center;justify-content:space-between;gap:10px}.hk{display:flex;align-items:center;gap:8px;flex:none}.hk b{min-width:36px;text-align:center;font-family:var(--df);font-size:22px;color:var(--gold)}
+.hk button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(246,217,139,.6);background:rgba(246,217,139,.1);color:var(--goldl);font-size:24px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}.hk button:active{background:var(--gold);color:#4a0610}
 .uitbalk{display:flex;justify-content:center;padding-top:28px;padding-bottom:28px}
 .vakrij{display:flex;justify-content:flex-end;margin-bottom:12px}
 .bgrid .panel h3.vk{margin:0;flex:1;min-width:0}
@@ -791,7 +793,7 @@ function route(){
   const h=location.hash.replace('#','');
   if(h==='beheer'||h==='bord'){
     if(!isAdmin()){show('vSpeel');renderSpeel();return}
-    show(h==='beheer'?'vBeheer':'vBord');if(h==='beheer'){renderBeheerCard();loadNotes();if(!RK)loadRank(true);laadQuizBeheer()}poll(true);return}
+    show(h==='beheer'?'vBeheer':'vBord');spWarm();if(h==='beheer'){renderBeheerCard();loadNotes();if(!RK)loadRank(true);laadQuizBeheer()}poll(true);return}
   if(h!=='speel'&&cardId!==null){show('vKaart');renderKaart();return}
   show('vSpeel');renderSpeel();poll(true);
 }
@@ -970,6 +972,18 @@ const BELL='<svg class="bell" viewBox="0 0 24 24" aria-label="heeft gedrukt"><pa
 function gedrukt(u){return !!(S2&&S2.fase==='plaatsen'&&!(curView==='vSpeel'&&S2.beurt===S2.ik)&&(S2.weet||[]).some(w=>(w.eenheid||w.naam)===u))}
 function nmHTML(u){const g=gedrukt(u);return `<span class="nm${g?' hit':''}">${esc(u)}${g?BELL:''}${goudTeken(u)}</span>`}
 function standHTML(st){const k=S2&&S2.kerst;return gewoneStand(st).map((x,i)=>`<div class="${sess&&x.naam===sess.user?'me':''}${gedrukt(x.naam)?' rang':''}"><span class="r">${i+1}</span><span>${nmHTML(x.naam)}<br><small>${x.kaarten} kaart${x.kaarten===1?'':'en'} · ${k?x.punten:(x.munten??0)} punt${(k?x.punten:x.munten)===1?'':'en'}</small></span><span class="p">${k?x.punten:x.kaarten}</span></div>`).join('')||'<p class="mut">Nog niemand ingelogd.</p>'}
+/* scorebord in beheer: punten met de hand erbij of eraf. De volgorde blijft even staan, zodat een rij niet onder je vinger wegspringt. */
+let SBSIG='';
+function renderStandB(){const b=$('bStand');if(!S2.kerst||!(S2.stand||[]).length){b.innerHTML=standHTML(S2.stand);SBSIG='';return}
+  let st=gewoneStand(S2.stand);if(Date.now()-(puntHand.t||0)<5000&&puntHand.rij){const r=n=>{const i=puntHand.rij.indexOf(n);return i<0?99:i};st=st.slice().sort((x,y)=>r(x.naam)-r(y.naam))}
+  const h=st.map(x=>`<div class="hand"><span>${nmHTML(x.naam)}<br><small>${x.kaarten} kaart${x.kaarten===1?'':'en'}</small></span><span class="hk"><button data-hp="-1" data-eh="${esc(x.naam)}" aria-label="Haal 1 punt weg bij ${esc(x.naam)}">−</button><b>${x.punten}</b><button data-hp="1" data-eh="${esc(x.naam)}" aria-label="Geef ${esc(x.naam)} 1 punt">+</button></span></div>`).join('');
+  if(h===SBSIG)return;SBSIG=h;b.innerHTML=h;
+  b.querySelectorAll('[data-hp]').forEach(e=>e.onclick=()=>puntHand(e.dataset.eh,+e.dataset.hp))}
+async function puntHand(eh,d){const x=(S2.stand||[]).find(y=>y.naam===eh);if(!x)return;
+  if(Date.now()-(puntHand.t||0)>=5000||!puntHand.rij)puntHand.rij=gewoneStand(S2.stand).map(y=>y.naam);puntHand.t=Date.now();puntHand.n=(puntHand.n||0)+1;
+  x.punten+=d;renderStandB();toast(eh+(d>0?' +1':' −1'));
+  try{await rpc('kh_admin_kpunt',{p_token:tok(),p_eenheid:eh,p_punten:d,p_reden:'handmatig',p_hint:false})}catch(e){x.punten-=d;toast(e.message)}
+  puntHand.n--;if(!puntHand.n){poll(true);clearTimeout(puntHand.k);puntHand.k=setTimeout(()=>{if(curView==='vBeheer'&&S2)renderStandB()},5200)}}
 async function sendA(t){t=String(t||'').trim();if(!t){toast('Vul eerst een antwoord in');return}
   try{const ok=await rpc('kh_antwoord',{p_token:tok(),p_nr:S.nr,p_antwoord:t});if(!ok){toast('Deze vraag is al dicht')}else{toast('Antwoord ingestuurd');if(document.activeElement)document.activeElement.blur()}myPick=null;lastRendered='';poll(true)}
   catch(e){toast('Versturen lukte niet: '+e.message)}}
@@ -1288,9 +1302,9 @@ async function startKaart(k){if(startBezig)return;startBezig=true;
 function goCard(k){
   if(curView==='vSpeel'&&S2&&S2.actief&&S2.fase!=='einde'&&!(S2.rij||[]).length&&S2.kandidaat&&S2.ik){startKaart(k);return}
   if(curView==='vSpeel'&&S2&&!S2.beheer&&S2.volgende===S2.ik&&S2.fase!=='plaatsen'){presentOwn(k);return}
-  cardId=k;showAns=false;editing=false;
+  cardId=k;showAns=false;editing=false;A.preW=null;
   if(curView==='vBeheer'){stopAudio();renderBeheerCard();toast('Kaart '+(k+1)+' gekozen');return}
-  try{history.pushState(null,'','?k='+k)}catch(e){}show('vKaart');renderKaart();window.scrollTo(0,0);toast('Kaart '+(k+1)+' klaar. Druk op de plaat.')}
+  try{history.pushState(null,'','?k='+k)}catch(e){}show('vKaart');renderKaart();klaarzetten(k);window.scrollTo(0,0);toast('Kaart '+(k+1)+' klaar. Druk op de plaat.')}
 $('kGo').onclick=()=>{const n=+$('kNr').value;if(n>=1&&n<=SONGS.length){goCard(n-1);$('kNr').value=''}else toast('Kies een nummer van 1 tot en met '+SONGS.length)};
 $('kNr').addEventListener('keydown',e=>{if(e.key==='Enter')$('kGo').click()});
 async function zetPlekken(stil){if(!RK)await loadRank(true);if(!RK)return false;const m={};SONGS.forEach((_,i)=>m[i]=RK.pos[i]);
@@ -1355,6 +1369,7 @@ function renderBeheerCard(){
   if(herstelNodig(s)){c.insertAdjacentHTML('beforeend',`<div>${herstelKnop()}</div>`);herstelWire()}
   if(live&&A.playing&&cardId===sp.song&&magKlok())klokStart();   // het nummer speelde al voordat de kaart werd voorgelegd
   renderFacts();renderPunten();
+  if(curView==='vBeheer')klaarzetten(cardId);
 }
 function renderPunten(){
   const b=$('bPunten');
@@ -1449,7 +1464,7 @@ function renderBeheer(){
   if($('bOpen'))$('bOpen').onclick=async()=>{try{await rpc('kh_admin_heropen',{p_token:tok()});poll(true)}catch(e){toast(e.message)}};
   $('bCur').querySelectorAll('[data-p]').forEach(el=>el.onclick=async()=>{const n=el.dataset.n,p=+el.dataset.p;const x=A_ans.find(y=>y.naam===n);const np=x&&x.punten===p?null:p;
     if(x)x.punten=np;renderBeheer();try{await rpc('kh_admin_punten',{p_token:tok(),p_nr:S.nr,p_naam:n,p_punten:np});poll(true)}catch(e){toast(e.message)}});
-  if(S2)$('bStand').innerHTML=standHTML(S2.stand);
+  if(S2)renderStandB();
   renderGoudBeheer();renderStart();
   $('bResetBox').innerHTML=resetAsk?`<div class="confirm">Alle vragen en vragenpunten wissen? De muzieklijnen en de vragen per nummer blijven.<div class="row" style="margin-top:8px"><button class="btn sm" id="bResetYes">Ja, wissen</button><button class="btn ghost sm" id="bResetNo">Nee</button></div></div>`:'';
   if($('bResetYes'))$('bResetYes').onclick=async()=>{resetAsk=false;try{await rpc('kh_admin_reset',{p_token:tok()});toast('Vragenpunten gewist');poll(true);loadHist()}catch(e){toast(e.message)}};
@@ -1919,10 +1934,10 @@ async function goudMedia(el,m){if(!el||!m)return;goudStil.aan=true;
   const viaFragment=()=>{mode='fr';if(!A.audio)A.audio=new Audio();A.mode='go';A.audio.src=m.fragment;A.audio.onended=()=>{if(mode==='fr')zet(false)};return A.audio.play().then(()=>zet(true)).catch(()=>zet(false))};
   k.onclick=()=>{goudStil.aan=true;if(mode==='sp'){try{speelt?A.ctl.pause():(A.ctl.resume?A.ctl.resume():A.ctl.togglePlay())}catch(e){}}else if(mode==='fr'){if(speelt){A.audio.pause();zet(false)}else A.audio.play().then(()=>zet(true)).catch(()=>{})}else viaFragment()};
   const api=A.api||await Promise.race([apiP,new Promise(r=>setTimeout(()=>r(null),4000))]);if(!el.isConnected)return;if(!api){viaFragment();return}
-  const uri='spotify:track:'+m.track,go=()=>{try{A.ctl.play()}catch(e){}};
+  const uri='spotify:track:'+m.track,go=()=>{if(!mode&&el.isConnected)try{A.ctl.play()}catch(e){}};A.pre=null;A.wil=true;
   A.onUpd=e=>{const d=(e&&e.data)||{};if(mode==='fr')return;if(d.isPaused===false&&!d.isBuffering){mode='sp';A.mode='sp';zet(true)}else if(d.isPaused&&mode==='sp')zet(false)};
-  if(A.ctl){A.mode='sp';A.ctl.loadUri(uri);setTimeout(go,700)}
-  else api.createController($('spEmbed'),{uri,width:300,height:80},ctl=>{A.ctl=ctl;A.mode='sp';ctl.addListener('playback_update',e=>A.onUpd&&A.onUpd(e));ctl.addListener('ready',()=>setTimeout(go,150));setTimeout(go,1500)});
+  const vers=!ctlP,ctl=await spCtl(uri);if(!el.isConnected)return;if(!ctl){viaFragment();return}
+  A.mode='sp';if(vers&&A.uri===uri){go();setTimeout(go,1200)}else{spLaad(uri,go);setTimeout(go,700)}
   setTimeout(()=>{if(!mode&&el.isConnected){try{A.ctl&&A.ctl.pause()}catch(e){}viaFragment()}},7000)}
 /* tv */
 function renderGoudTv(){const g=S2.goud;if(!g){if(GTV){GTV='';goudStil()}return false}
@@ -1951,7 +1966,7 @@ async function poll(now){
       if(isAdmin()){try{const [an,sp]=await Promise.all([S.nr?rpc('kh_admin_antwoorden',{p_token:tok(),p_nr:S.nr}):Promise.resolve([]),rpc('kh_admin_rijen',{p_token:tok()})]);A_ans=an||[];SP=sp;if(curView==='vBeheer')GA=S2.goud&&S2.goud.i?await rpc('kh_admin_goud',{p_token:tok()}):null;if(SP&&!SP.plekken&&!zetPlekken.bezig){zetPlekken.bezig=1;zetPlekken(true).finally(()=>{zetPlekken.bezig=0})}}catch(e){}}
       poll.fout=0;
       if(curView==='vSpeel'&&Date.now()-HIER_T>15000){HIER_T=Date.now();rpc('kh_hier',{p_token:tok()}).catch(()=>{})}
-      if(isAdmin()&&S2.kerst&&S2.nr===0&&!HINTS_OK){HINTS_OK=true;rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()}).catch(()=>{HINTS_OK=false})}
+      if(isAdmin()&&S2.kerst&&S2.nr===0&&RK&&!HINTS_OK){HINTS_OK=true;rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()}).catch(()=>{HINTS_OK=false})}
       if(curView==='vSpeel')renderSpeel();else if(curView==='vBeheer'){renderBeheer();if(Date.now()-(laadQuizBeheer.t||0)>15000)laadQuizBeheer()}else renderBord();
     }catch(e){poll.fout=(poll.fout||0)+1;
       if(!S2&&poll.fout>=3&&curView==='vSpeel'&&sess)$('qBox').innerHTML='<div class="qcard"><div class="wait"><h2 style="color:#2a0a10">Geen verbinding</h2><p style="color:#5a3a40">We blijven het proberen. Werkt het niet, tik dan onderaan op "Uitloggen" en log opnieuw in.</p></div></div>'}
@@ -2006,20 +2021,40 @@ $('playBtn').onclick=async()=>{
   if(!A.audio){A.audio=new Audio();A.audio.play().catch(()=>{});
     A.audio.addEventListener('timeupdate',()=>{if(A.mode!=='it')return;A.pos=A.audio.currentTime;A.dur=A.audio.duration||30;updProg()});
     A.audio.addEventListener('pause',()=>{if(A.mode==='it')setPlaying(false)});A.audio.addEventListener('play',()=>{if(A.mode==='it')setPlaying(true)})}
+  A.wil=true;
   if(A.loaded===cardId){if(A.mode==='sp'){try{A.ctl.resume?A.ctl.resume():A.ctl.togglePlay()}catch(e){}}else if(A.audio){A.audio.play().catch(()=>{})}return}
   const song=cardId;A.loaded=song;A.pos=0;A.dur=0;updProg();setSrc('laden…');
   const ok=await playSpotify(song);
   if(!ok&&cardId===song){const ok2=await playItunes(song);if(!ok2&&cardId===song){A.failed=song;A.loaded=null;setSrc('');renderFallback();toast('Het nummer wil niet starten. Probeer de link onder de plaat.')}}
 };
+/* Eén verborgen Spotify-speler voor alles. Hij start al op als beheer of de tv opent (warm), en laadt een kaart zodra die gescand is (klaarzetten),
+   zodat play alleen nog hoeft te starten. Spotify meldt niet altijd dat een nummer klaarstaat; daarom ook steeds een poging op tijd. */
+const spUri=i=>'spotify:track:'+SONGS[i][3];
+let ctlP=null;A.pre=null;A.preW=null;A.wil=false;
+function spCtl(uri){if(ctlP)return ctlP;return ctlP=(async()=>{const api=A.api||await apiP;if(!api){ctlP=null;return null}
+  return new Promise(r=>{let ok=false;const klaar=c=>{if(!ok){ok=true;if(!c)ctlP=null;r(c)}};
+    api.createController($('spEmbed'),{uri,width:300,height:80},ctl=>{A.ctl=ctl;A.uri=uri;A.laadT=Date.now();A.klaar=false;
+      ctl.addListener('playback_update',e=>{const d=(e&&e.data)||{};if(A.pre!==null&&!A.wil){if(d.isPaused===false)try{ctl.pause()}catch(x){}return}if(A.onUpd)A.onUpd(e)});   // klaarzetten mag nooit vanzelf gaan spelen
+      ctl.addListener('ready',()=>{A.klaar=true;klaar(ctl);const f=A.onKlaar;A.onKlaar=null;if(f)f()});
+      setTimeout(()=>klaar(ctl),2500)});
+    setTimeout(()=>klaar(A.ctl||null),8000)})})()}
+function spLaad(uri,f){A.klaar=false;A.uri=uri;A.laadT=Date.now();A.onKlaar=f||null;A.ctl.loadUri(uri)}
+function spWarm(){if(!IN_CLAUDE&&!ctlP)spCtl(spUri(cardId!==null?cardId:0))}
+async function klaarzetten(i){if(IN_CLAUDE||i===null||A.preW===i)return;A.preW=i;const ctl=await spCtl(spUri(i));
+  if(!ctl||A.preW!==i||cardId!==i||A.playing||A.loaded!==null||goudStil.aan)return;
+  A.wil=false;A.pre=i;if(A.uri!==spUri(i))try{spLaad(spUri(i))}catch(e){A.pre=null}}
 function playSpotify(i){return new Promise(async res=>{
-  const api=A.api||await apiP;if(!api){res(false);return}
-  const uri='spotify:track:'+SONGS[i][3];let done=false;const finish=v=>{if(!done){done=true;res(v)}};
-  A.onUpd=e=>{const d=(e&&e.data)||{};if(cardId!==i)return;A.dur=(d.duration||0)/1000;A.pos=(d.position||0)/1000;updProg();
+  const uri=spUri(i);let done=false,gezien=false;const finish=v=>{if(!done){done=true;A.onKlaar=null;res(v)}};
+  A.wil=true;A.onUpd=e=>{const d=(e&&e.data)||{};if(cardId!==i)return;A.dur=(d.duration||0)/1000;A.pos=(d.position||0)/1000;updProg();if(d.isPaused===false)gezien=true;
     if(d.isPaused===false&&!d.isBuffering){A.mode='sp';setPlaying(true);setSrc(A.dur>35?'Spotify':'Spotify-fragment');finish(true)}
     else if(d.isPaused&&A.mode==='sp')setPlaying(false)};
-  const tryPlay=()=>{try{A.ctl.play()}catch(e){}};
-  if(A.ctl){A.mode='sp';A.ctl.loadUri(uri);setTimeout(tryPlay,700)}
-  else api.createController($('spEmbed'),{uri,width:300,height:80},ctl=>{A.ctl=ctl;A.mode='sp';ctl.addListener('playback_update',e=>A.onUpd&&A.onUpd(e));ctl.addListener('ready',()=>setTimeout(tryPlay,150));setTimeout(tryPlay,1500)});
+  const mag=()=>!done&&!gezien&&cardId===i&&A.loaded===i, tryPlay=()=>{if(mag())try{A.ctl.play()}catch(e){}};
+  const opnieuw=()=>{if(!mag())return;try{spLaad(uri,tryPlay)}catch(e){}setTimeout(tryPlay,700)};   // zoals voorheen: laden en na 0,7 s starten
+  if(A.pre===i&&A.ctl&&A.uri===uri){A.pre=null;A.mode='sp';const w=700-(Date.now()-A.laadT);
+    if(A.klaar||w<=0)tryPlay();else{A.onKlaar=tryPlay;setTimeout(tryPlay,w)}
+    setTimeout(tryPlay,Math.max(0,w)+900);setTimeout(opnieuw,Math.max(0,w)+2600);setTimeout(()=>finish(false),8000);return}
+  A.pre=null;const vers=!ctlP,ctl=await spCtl(uri);if(!ctl){finish(false);return}if(cardId!==i||A.loaded!==i){finish(false);return}
+  A.mode='sp';if(vers&&A.uri===uri){tryPlay();setTimeout(tryPlay,1200)}else opnieuw();
   setTimeout(()=>finish(false),6000)})}
 function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Math.random().toString(36).slice(2);const s=document.createElement('script');const tm=setTimeout(()=>{clean();rej()},6000);const clean=()=>{clearTimeout(tm);try{delete window[cb]}catch(e){};s.remove()};window[cb]=d=>{clean();res(d)};s.src=url+'&callback='+cb;s.onerror=()=>{clean();rej()};document.head.appendChild(s)})}
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)|\s-\s.*$/g,'').replace(/[^a-z0-9]/g,'');
@@ -2049,7 +2084,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='23 dec 22:50:57';
+const VERSIE='23 dec 23:12:54';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
