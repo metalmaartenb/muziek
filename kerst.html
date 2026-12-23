@@ -295,13 +295,21 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
     <nav class="ptabs" id="ptabs" aria-label="Spelersscherm"><button id="pVragen" class="on">Vragen<i id="dotV" class="dot hide"></i></button><button id="pLijn">Muzieklijn<i id="dotL" class="dot hide"></i></button></nav>
     <div id="paneV"><div id="qBox"></div><div class="panel"><h3>Stand</h3><div class="stand" id="sStand"></div></div></div>
     <div id="paneL" class="hide"><div id="lijnBox"></div></div>
-    <div class="row" style="margin-top:18px"><button class="btn ghost sm" id="logout">Ik ben iemand anders</button><button class="btn ghost sm" id="uitlegBtn">Spelregels</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn ghost sm" id="uitlegBtn">Spelregels</button></div>
   </div>
 </section>
 
 <style>
 .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .bgrid>.panel{margin-top:0}
+.uitbalk{display:flex;justify-content:center;padding-top:28px;padding-bottom:28px}
+.vakrij{display:flex;justify-content:flex-end;margin-bottom:12px}
+.bgrid .panel h3.vk{margin:0;flex:1;min-width:0}
+.vkn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vkn svg{width:20px;height:20px;flex:none;transition:transform .15s}.vkn[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.vkb{margin-top:8px}.panel.dicht{padding-top:10px;padding-bottom:10px}.panel.dicht .vkb,.panel.dicht .vkx{display:none}
+#bSpel details>summary{cursor:pointer;font-weight:800;min-height:36px}
+.disc.slot .playbig{background:#d9cfc0;color:#8a7a72;box-shadow:none}
 @media(max-width:1000px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.bgrid{grid-template-columns:1fr}}
 .alist{display:grid;gap:8px;margin-top:10px}
@@ -344,6 +352,7 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .plist .s{margin-left:auto;font-size:13px}
 </style>
 <section id="vBeheer" class="wrap hide">
+  <div class="vakrij"><button class="btn ghost sm" id="vakAlles">Alles inklappen</button></div>
   <div class="bgrid">
     <div class="panel" id="pScan">
       <h3>Scannen</h3>
@@ -352,12 +361,12 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
       <div id="bSlot" style="margin-top:12px"></div>
     </div>
     <div class="panel hide" id="pGoud"><h3>Gouden vragen</h3><div id="bGoud"></div></div>
-    <div class="panel"><h3>Feitjes &amp; weetjes over dit nummer</h3><div id="bFacts"><p class="mut">Nog geen kaart gekozen.</p></div></div>
-    <div class="panel"><div class="row" style="justify-content:space-between"><h3>Scorebord</h3><a href="#bord" style="color:var(--gold);font-weight:800">Op de tv</a></div><div class="stand" id="bStand"></div>
+    <div class="panel" id="pFeit"><h3>Feitjes &amp; weetjes over dit nummer</h3><div id="bFacts"><p class="mut">Nog geen kaart gekozen.</p></div></div>
+    <div class="panel" id="pBord"><div class="row" style="justify-content:space-between"><h3>Scorebord</h3><a href="#bord" style="color:var(--gold);font-weight:800">Op de tv</a></div><div class="stand" id="bStand"></div>
       <p class="mut" style="font-size:13px;margin-bottom:0">Kaarten in de muzieklijn + punten uit de vragen.</p></div>
-    <div class="panel"><h3>Punten per deelnemer</h3><div id="bPunten"><p class="mut">Nog geen kaart gekozen.</p></div></div>
-    <div class="panel"><div class="row" style="justify-content:space-between"><h3>Persoonlijke vragen</h3><button class="btn ghost sm" id="bQuizNu">Vernieuwen</button></div><div id="bQuiz"><p class="mut">Laden…</p></div></div>
-    <div class="panel">
+    <div class="panel" id="pPunt"><h3>Punten per deelnemer</h3><div id="bPunten"><p class="mut">Nog geen kaart gekozen.</p></div></div>
+    <div class="panel" id="pPers"><div class="row" style="justify-content:space-between"><h3>Persoonlijke vragen</h3><button class="btn ghost sm" id="bQuizNu">Vernieuwen</button></div><div id="bQuiz"><p class="mut">Laden…</p></div></div>
+    <div class="panel" id="pStuur">
       <h3>Vragen sturen</h3>
       <div class="seg" role="group" aria-label="Soort vraag"><button id="sOpen" class="on">Open vraag</button><button id="sKeuze">Meerkeuze</button></div>
       <label class="l" for="nTekst">Vraag</label><textarea id="nTekst" placeholder="Bijvoorbeeld: In welke film zat dit nummer?"></textarea>
@@ -366,7 +375,7 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
       <div class="row" style="margin-top:12px"><button class="btn gold" id="nSend">Vraag stellen</button></div>
       <div class="cur" id="bCur" style="margin-top:16px"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="pSpel">
       <h3>Muzieklijn-spel</h3>
       <div id="bSpel"></div>
       <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;min-height:36px">Kaartnummers voor je stapel</summary><div id="tBox"></div></details>
@@ -464,6 +473,7 @@ button.die{cursor:pointer}.dice{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 
 <section id="vMsg" class="wrap hide"><div class="panel msg" id="msgBox"></div></section>
+<footer class="wrap uitbalk hide" id="uitBalk"><button class="btn ghost sm" id="logout">Uitloggen</button></footer>
 </main>
 <dialog id="uitleg" aria-labelledby="uitlegT"><h2 id="uitlegT">Zo speel je Familie Hits</h2>
   <ol class="uitl">
@@ -747,7 +757,7 @@ const VIEWS=['vKaart','vSpeel','vBeheer','vBord','vMsg'];
 let curView=null, cardId=null;
 function readCard(){const m=location.search.match(/[?&]k=(\d+)/);return m&&+m[1]<SONGS.length?+m[1]:null}
 function show(v){curView=v;VIEWS.forEach(x=>$(x).classList.toggle('hide',x!==v));
-  $('tabs').classList.toggle('hide',!isAdmin());
+  $('tabs').classList.toggle('hide',!isAdmin());$('uitBalk').classList.toggle('hide',!sess);
   $('tSpeel').classList.toggle('on',v==='vSpeel');$('tBeheer').classList.toggle('on',v==='vBeheer');$('tBord').classList.toggle('on',v==='vBord');
   $('who').textContent=sess?('ingelogd als '+sess.user):'het muziekspel van de familie'}
 function route(){
@@ -768,7 +778,7 @@ async function loadNotes(){if(!isAdmin()||notesLoaded)return;try{notes=await rpc
 function qFor(i){const n=notes[i];if(n&&n.v)return n;const d=VRAGEN[i]||[];return {v:d.filter(x=>Array.isArray(x)),w:d.find(x=>typeof x==='string')||''}}
 function renderKaart(){
   const ks=$('kSlot');mountPlayer(ks);ks.insertBefore($('playerBox'),ks.firstChild);stopAudio();if(isAdmin()&&!RK)loadRank(true);
-  $('kTitle').textContent='Kaart '+(cardId+1);$('kSub').textContent='Druk op de plaat en luister.';
+  $('kTitle').textContent='Kaart '+(cardId+1);$('kSub').textContent='Druk op de plaat en luister.';$('disc').classList.remove('slot');
   updProg();renderFallback();renderFacts();loadNotes();
 }
 /* In beheer staat dit in het vak 'Feitjes & weetjes'; op de kaartpagina (?k=) in een eigen paneel. */
@@ -846,7 +856,7 @@ $('testStop').onclick=()=>{if(IN_CLAUDE){toast('In Claude werkt alleen de testmo
   try{sess=JSON.parse(ls.get('fam-sessie')||'null')}catch(e){sess=null}
   resetLocal();testBar();route()};
 $('bQuizNu').onclick=laadQuizBeheer;
-$('logout').onclick=async()=>{try{await rpc('fam_logout',{p_token:tok()})}catch(e){}sess=null;saveSess();resetLocal();route()};
+$('logout').onclick=async()=>{goudStil();stopAudio();legAan=null;try{await rpc('fam_logout',{p_token:tok()})}catch(e){}sess=null;saveSess();resetLocal();window.scrollTo(0,0);route()};
 
 /* ---------- spelersscherm: tabs Vragen en Muzieklijn ---------- */
 function setPtab(t){ptab=t;$('pVragen').classList.toggle('on',t==='v');$('pLijn').classList.toggle('on',t==='l');$('paneV').classList.toggle('hide',t!=='v');$('paneL').classList.toggle('hide',t!=='l');
@@ -1204,7 +1214,27 @@ async function presentOwn(k){
 }
 
 /* ---------- beheerscherm: zes vakken ---------- */
-let A_ans=[], kind='open', resetAsk=false, SP=null, legAan=null, startAsk=false;
+/* ieder vak in beheer kan dicht; dit toestel onthoudt de stand */
+let vakDicht={};try{vakDicht=JSON.parse(ls.get('kh-vakken')||'{}')||{}}catch(e){}
+const VAKKEN=[...document.querySelectorAll('#vBeheer .bgrid>.panel')];
+VAKKEN.forEach(p=>{const h=p.querySelector('h3'),kop=h.parentNode===p?h:h.parentNode,b=document.createElement('div');b.className='vkb';b.id=p.id+'B';
+  while(kop.nextSibling)b.appendChild(kop.nextSibling);p.appendChild(b);[...kop.children].forEach(x=>{if(x!==h)x.classList.add('vkx')});
+  h.classList.add('vk');h.innerHTML=`<button class="vkn" type="button" aria-controls="${b.id}"><span>${h.innerHTML}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>`;
+  h.firstChild.onclick=()=>vakZet(p.id,!vakDicht[p.id])});
+function vakTeken(){VAKKEN.forEach(p=>{const d=!!vakDicht[p.id];p.classList.toggle('dicht',d);p.querySelector('.vkn').setAttribute('aria-expanded',String(!d))});
+  $('vakAlles').textContent=VAKKEN.some(p=>!vakDicht[p.id])?'Alles inklappen':'Alles uitklappen'}
+function vakZet(id,dicht){if(dicht)vakDicht[id]=1;else delete vakDicht[id];ls.set('kh-vakken',JSON.stringify(vakDicht));vakTeken()}
+$('vakAlles').onclick=()=>{const d=VAKKEN.some(p=>!vakDicht[p.id]);VAKKEN.forEach(p=>vakZet(p.id,d))};
+vakTeken();
+let A_ans=[], kind='open', resetAsk=false, SP=null, legAan=null, legKaart=null, startAsk=false;
+/* waarom het nummer in beheer nog niet mag klinken ('' = mag wel) */
+function speelSlot(){const s=S2;if(curView!=='vBeheer'||cardId===null||A.playing)return '';if(!s)return 'Even geduld: het spel wordt nog geladen.';
+  if(['plaatsen','stelen'].includes(s.fase)||!s.beheer||(s.stap&&s.stap.stap==='duel')||(s.kaart&&s.kaart.song===cardId))return '';
+  if(!s.actief)return 'Start eerst een spel (vak Muzieklijn-spel).';if(s.fase==='einde')return 'Dit spel is afgelopen.';
+  if(s.goud)return 'Rond eerst de gouden vraag af.';if(s.stap&&s.stap.stap!=='klaar')return 'Rond eerst de dobbelsteen of de vraag af.';
+  if(((SP&&SP.gespeeld)||[]).includes(cardId))return 'Deze kaart is al gespeeld.';if(!(s.eenheden||[]).length)return 'Nog niemand heeft een startkaart gelegd.';
+  return legAan&&legKaart===cardId?'':'Kies eerst voor wie dit nummer is.'}
+function slotTeken(){const m=speelSlot();$('disc').classList.toggle('slot',!!m);if(m)$('kSub').textContent=m}
 const SEL=[0,1,3,4,6,7,8,12,13,14,15,16,17,19,20,22,23,25,26,27,28,29,30,31,33,35,36,37,38,39,40,41,43,44,45,46,49,50,51,54,58,60,61,62,63,65,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,92,93,94,95,96,97,98,99,101,102,103,104,105,106,108,109,116,118,123,125,127,128,129,132,133,134,135,136,137,138,139,141,142,144,145,146,152,153,154,155,158,160,162,163,164,167,169,171,178,186,187,188,189,191,192,194,195,196,198,215,216,217,219,220,221,222,224,225,229,230,233,234,237,238,239,243,245];   // de 147 geprinte kaartjes (geel in de export van 14 dec)
 let startBezig=false;
 async function startKaart(k){if(startBezig)return;startBezig=true;
@@ -1257,9 +1287,9 @@ function renderBeheerCard(){
       else if(s&&s.kerst&&s.stap&&s.stap.stap==='duel')html+='<p class="mut" style="font-size:14px">Duelkaart: speel hem af met de plaat.</p>';
       else if(used)html+='<p class="mut" style="font-size:14px">Deze kaart is al gespeeld of ligt in iemands lijn.</p>';
       else if(!klaar.length)html+=`<p class="mut" style="font-size:14px">Nog niemand heeft een startkaart gelegd.</p>`;
-      else{if(!legAan||!klaar.includes(legAan))legAan=klaar.includes(s.volgende)?s.volgende:klaar[0];
-        html+=`<p style="margin:12px 0 0;font-size:13px;font-weight:800;color:var(--mut)">Leg voor aan</p><div class="pchips">${units.map(u=>`<button data-u="${esc(u)}" class="${u===legAan?'on':''}" aria-pressed="${u===legAan}">${esc(u)}</button>`).join('')}</div>
-          <button class="btn gold" id="bLay" style="margin-top:12px">Leg voor aan ${esc(legAan||'')}</button>`}
+      else{if(legKaart!==cardId||!klaar.includes(legAan)){legKaart=cardId;legAan=null}
+        html+=`<p style="margin:12px 0 0;font-size:13px;font-weight:800;color:var(--mut)">Voor wie is dit nummer?</p><div class="pchips">${units.map(u=>`<button data-u="${esc(u)}" class="${u===legAan?'on':''}" aria-pressed="${u===legAan}">${esc(u)}${u===s.volgende?' <small>(volgende)</small>':''}</button>`).join('')}</div>
+          <button class="btn gold" id="bLay" style="margin-top:12px"${legAan?'':' disabled'}>${legAan?'Leg voor aan '+esc(legAan):'Kies eerst een speler'}</button>`}
     }
   }
   c.innerHTML=html;
@@ -1267,15 +1297,16 @@ function renderBeheerCard(){
   if($('bLay'))$('bLay').onclick=async()=>{
     if(s.goud){toast('Rond eerst de gouden vraag af');return}
     if(s.modus==='plek'&&!sp.plekken){if(!await zetPlekken())return}
-    try{await rpc('kh_leg_voor',{p_token:tok(),p_eenheid:legAan,p_song:cardId,p_jaar:SONGS[cardId][2]});toast('Kaart '+(cardId+1)+' ligt bij '+legAan);poll(true)}catch(e){toast(e.message)}};
+    try{await rpc('kh_leg_voor',{p_token:tok(),p_eenheid:legAan,p_song:cardId,p_jaar:SONGS[cardId][2]});toast('Kaart '+(cardId+1)+' ligt bij '+legAan);legKaart=null;poll(true)}catch(e){toast(e.message)}};
   if($('bFlip'))$('bFlip').onclick=()=>S2&&S2.kerst&&S2.fase==='stelen'?kerstStelenKlaar():omdraaien(false);
   if($('bSnel'))$('bSnel').onclick=()=>omdraaien(true);
   if($('bSkip'))$('bSkip').onclick=overslaan;
   if($('bKlok'))$('bKlok').onclick=klokStart;
   if(s&&s.kerst){kerstLiveWire();kerstStapWire()}if($('tGoed'))$('tGoed').onclick=()=>titelOordeel(true);if($('tFout'))$('tFout').onclick=()=>titelOordeel(false);
   const showCard=live?sp.song:cardId;
-  if(showCard!=null){if(cardId!==showCard&&live){cardId=showCard}mountPlayer($('bSlot'));$('kTitle').textContent='Kaart '+(cardId+1);$('kSub').textContent='Afspelen zonder titel, voor op de tv of de speaker.';updProg();renderFallback()}else parkPlayer();
+  if(showCard!=null){if(cardId!==showCard&&live){cardId=showCard}mountPlayer($('bSlot'));$('kTitle').textContent='Kaart '+(cardId+1);$('kSub').textContent='Afspelen zonder titel, voor op de tv of de speaker.';slotTeken();updProg();renderFallback()}else parkPlayer();
   if(herstelNodig(s)){c.insertAdjacentHTML('beforeend',`<div>${herstelKnop()}</div>`);herstelWire()}
+  if(live&&A.playing&&cardId===sp.song&&magKlok())klokStart();   // het nummer speelde al voordat de kaart werd voorgelegd
   renderFacts();renderPunten();
 }
 function renderPunten(){
@@ -1301,10 +1332,10 @@ function renderSpel(){
     ${bezig||s.fase==='einde'?(names.length?`<div class="plist">${names.sort().map(n=>`<div>${esc(n)}<span class="mut" style="font-weight:600">${(R[n]||[]).length?`${R[n].length} kaart${R[n].length===1?'':'en'}`:'kiest een startkaart…'}</span><span class="s">${s.fase==='plaatsen'&&s.beurt===n?'<span style="color:var(--goldl)">aan de beurt</span>':s.volgende===n&&s.fase!=='plaatsen'?'<span class="mut">volgende</span>':''}</span></div>`).join('')}</div>`:''):''}
     ${s.teams?`<p style="margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut)">Teams</p><p style="margin:0;font-size:14px">${Object.entries(sp.leden||{}).map(([n,t])=>esc(n)+' → '+esc(t)).join(' · ')||'Nog niemand heeft een team gekozen.'}</p>`:''}
     ${s.actief&&(s.nr>0||names.length)?`<div class="row" style="margin-top:12px"><button class="btn ${s.fase==='einde'?'gold':'ghost'}" id="bStart">${s.nr>0?'Nieuw spel':'Opnieuw beginnen'}</button></div>`:''}
-    <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(246,217,139,.25)"><p style="margin:0 0 6px;font-weight:800">Onthulling top 10 op de tv (plek 10 t/m 4)</p>
+    <details data-keep="onth"${openAttr('onth',true)} style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(246,217,139,.25)"><summary>Onthulling top 10 op de tv (plek 10 t/m 4)</summary>
       ${s.onthul==null?`<p class="hl" style="margin:0 0 8px">Zet de tv op Scorebord en druk dan op Start. Bedienen kan hier, of op de tv met spatie (volgende) en ← (terug).</p><button class="btn gold" id="oStart">Start onthulling</button>`
       :`<p class="hl" style="margin:0 0 8px">Nu: ${s.onthul===0?'opening':s.onthul>=OSLOT?'slot (daarna de video van de top 3)':'plek '+(11-s.onthul)}${s.onthul<OSLOT?' · Volgende: '+(s.onthul+1>=OSLOT?'slot':'plek '+(10-s.onthul)):''}</p>
-        <div class="row"><button class="btn ghost sm" id="oTerug"${s.onthul===0?' disabled':''}>◀ Terug</button><button class="btn gold" id="oVerder"${s.onthul>=OSLOT?' disabled':''}>Volgende ▶</button><button class="btn ghost sm" id="oStop">Stoppen</button></div>`}</div>
+        <div class="row"><button class="btn ghost sm" id="oTerug"${s.onthul===0?' disabled':''}>◀ Terug</button><button class="btn gold" id="oVerder"${s.onthul>=OSLOT?' disabled':''}>Volgende ▶</button><button class="btn ghost sm" id="oStop">Stoppen</button></div>`}</details>
     ${startAsk?`<div class="confirm">Alle muzieklijnen wissen? Iedereen blijft in de wachtkamer en legt een nieuwe startkaart.<div class="row" style="margin-top:8px"><button class="btn sm" id="bStartYes">Ja, start</button><button class="btn ghost sm" id="bStartNo">Nee</button></div></div>`:''}`;
   if(bezig&&k.kerst)b.querySelectorAll('[data-k="kerst_weet"]').forEach(x=>x.disabled=false);
   b.querySelectorAll('[data-k]').forEach(e=>e.onclick=async()=>{try{await kzZet(e.dataset.k,kzVal(e.dataset.v));renderSpel();poll(true)}catch(err){toast(err.message)}});
@@ -1685,6 +1716,7 @@ function goudTeken(u){const r=goudL().filter(x=>x.eh===u);if(!r.length)return ''
 function goudKlank(){try{if(!AC)return;const t=AC.currentTime;[[1046.5,0],[1318.5,.14],[1568,.28],[2093,.42],[1568,.7],[2093,.84]].forEach(([f,d])=>[1,2.76].forEach((m,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m;
   g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(k?.05:.22,t+d+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d+(k?.5:1.3));o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+1.4)}))}catch(e){}}
 function goudCheck(){const nu=goudL().filter(x=>x.bel).map(x=>x.naam);if(GBEL){const nw=nu.filter(n=>!GBEL.includes(n)&&!(S2.goud&&S2.goud.voor===n));
+    if(nw.length)vakZet('pGoud',false);   // het vak moet te zien zijn als er iets te doen is
     if(nw.length&&(curView!=='vSpeel'||goudL().some(x=>nw.includes(x.naam)&&x.eh===S2.ik))){goudKlank();toast('Het gouden belletje gaat voor '+nw.join(' en ')+'!');try{curView==='vSpeel'&&navigator.vibrate&&navigator.vibrate([120,60,120,60,240])}catch(e){}}}GBEL=nu}
 const goudPt=i=>i+' punt'+(i===1?'':'en');
 function goudKop(g){return `<div class="gk"><span>★ Gouden vraag voor ${esc(g.voor)}</span><span>${g.i?`${g.i}/3 · ${goudPt(g.i)}`:'1 · 2 · 3 punten'}</span></div>`}
@@ -1789,7 +1821,7 @@ async function poll(now){
       if(isAdmin()&&S2.kerst&&S2.nr===0&&!HINTS_OK){HINTS_OK=true;rpc('kh_admin_hints',{p_token:tok(),p_hints:hintsMaken()}).catch(()=>{HINTS_OK=false})}
       if(curView==='vSpeel')renderSpeel();else if(curView==='vBeheer')renderBeheer();else renderBord();
     }catch(e){poll.fout=(poll.fout||0)+1;
-      if(!S2&&poll.fout>=3&&curView==='vSpeel'&&sess)$('qBox').innerHTML='<div class="qcard"><div class="wait"><h2 style="color:#2a0a10">Geen verbinding</h2><p style="color:#5a3a40">We blijven het proberen. Werkt het niet, tik dan onderaan op "Ik ben iemand anders" en log opnieuw in.</p></div></div>'}
+      if(!S2&&poll.fout>=3&&curView==='vSpeel'&&sess)$('qBox').innerHTML='<div class="qcard"><div class="wait"><h2 style="color:#2a0a10">Geen verbinding</h2><p style="color:#5a3a40">We blijven het proberen. Werkt het niet, tik dan onderaan op "Uitloggen" en log opnieuw in.</p></div></div>'}
     busy=false}
   pollT=setTimeout(poll,document.hidden?8000:(S2&&S2.fase==='plaatsen'?800:2000));
 }
@@ -1836,6 +1868,7 @@ function renderFallback(){const f=$('fallback');if(cardId===null)return;
   f.innerHTML=(IN_CLAUDE||A.failed===cardId)?`Speelt er niets? ${IN_CLAUDE?'In Claude kan de speler niet laden. ':''}<a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">Open in Spotify</a> (laat iemand anders het scherm vasthouden).`:''}
 $('playBtn').onclick=async()=>{
   if(cardId===null)return;
+  const slot=speelSlot();if(slot){toast(slot);return}
   if(A.playing){if(A.mode==='sp'){try{A.ctl.pause()}catch(e){}}else if(A.audio)A.audio.pause();setPlaying(false);return}
   if(!A.audio){A.audio=new Audio();A.audio.play().catch(()=>{});
     A.audio.addEventListener('timeupdate',()=>{if(A.mode!=='it')return;A.pos=A.audio.currentTime;A.dur=A.audio.duration||30;updProg()});
@@ -1866,7 +1899,7 @@ async function itunesFind(i){
     A.tried[i]=r||null;return A.tried[i]}catch(e){return null}}
 async function playItunes(i){
   if(IN_CLAUDE)return false;const r=await itunesFind(i);if(!r||!r.previewUrl||cardId!==i)return false;
-  A.mode='it';A.audio.src=r.previewUrl;try{await A.audio.play();setSrc('fragment');return true}catch(e){return false}}
+  A.mode='it';A.audio.src=r.previewUrl;try{await A.audio.play();if(cardId!==i){A.audio.pause();return false}setPlaying(true);setSrc('fragment');return true}catch(e){return false}}
 async function coverFor(i){
   if(IN_CLAUDE)return;const set=u=>{const im=$('kCover');if(im&&u&&cardId===i)im.src=u};
   try{const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+SONGS[i][3]));if(r.ok){const j=await r.json();if(j.thumbnail_url){set(j.thumbnail_url);return}}}catch(e){}
