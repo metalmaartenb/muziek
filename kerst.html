@@ -77,6 +77,9 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .fallback{margin-top:10px;font-size:13px;color:#f6d98b;text-align:center}
 .fallback a{color:#fff;font-weight:800}
 #spWrap{position:fixed;left:0;bottom:0;width:300px;height:80px;opacity:.001;pointer-events:none;overflow:hidden;z-index:-1}
+/* in beheer is de Spotify-speler zichtbaar: onzichtbare spelers worden door browsers afgeknepen, en zo zie je of je ingelogd bent */
+#spWrap.zicht{left:50%;transform:translateX(-50%);bottom:8px;width:min(520px,calc(100vw - 16px));height:80px;opacity:1;pointer-events:auto;z-index:45;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.55);background:#1c0207}
+#spWrap.zicht iframe{width:100%!important;height:80px!important;border-radius:14px}body.metsp{padding-bottom:104px}
 .ans{display:flex;gap:14px;align-items:center;background:var(--snow);color:#2a0a10;border-radius:18px;padding:12px}
 .ans img{width:86px;height:86px;border-radius:10px;object-fit:cover;background:#ddd;flex:none}
 .ans .y{font:40px/1 var(--df);color:var(--red)}
@@ -570,7 +573,7 @@ const MOCK={
   munten(d,eh){return 2+((d.munt||[]).filter(x=>x.eh===eh).reduce((a,x)=>a+x.delta,0))},
   saldo(d,u){let p=0;(d.kpunt||[]).forEach(x=>{if(x.eh===u)p+=x.p});Object.values(d.antw).forEach(r=>Object.entries(r).forEach(([m,x])=>{if(this.unit(d,m)===u)p+=x.punten||0}));return p},
   goudV(g){const x=GTEST[g.voor];return x.v[g.i-1]||x.b},
-  goudBegin(d,w){const x=GTEST[w],gr=!!x.gratis;return {voor:w,eh:gr?'':this.unit(d,w),song:x.song,gratis:gr,fase:'meedoen',i:0,mee:gr?this.units(d).filter(u=>u!==w):[],uit:[]}},
+  goudBegin(d,w){const x=GTEST[w],gr=!!x.gratis;return {voor:w,eh:gr||!this.goudMag(d,w)?'':this.unit(d,w),song:x.song,gratis:gr,fase:'meedoen',i:0,mee:gr?this.units(d).filter(u=>u!==w):[],uit:[]}},
   goudMag(d,w){return GTEST[w].gratis?this.units(d).length>0:this.units(d).includes(this.unit(d,w))},
   goudInfo(d,eh){const g=this.g2(d).goud;if(!g)return null;const an=((d.gantw||{})[g.voor]||{})[g.i]||{},v=g.i?this.goudV(g):null;const r={...g,n:GTEST[g.voor].v.length,bonus:!!GTEST[g.voor].b,saldo:eh?this.saldo(d,eh):null};
     if(v)Object.assign(r,{vraag:v[0],media:null,binnen:Object.keys(an),mijn:(an[eh]||{}).tekst||null});if(g.fase==='goed')Object.assign(r,{antwoord:v[1],uitslag:Object.entries(an).map(([wie,x])=>({wie,tekst:x.tekst,goed:!!x.goed}))});return r},
@@ -739,7 +742,7 @@ const MOCK={
           gelegd:l||null,steler:g.steler||null,stelnaam:g.stelnaam||null,stel_gap:g.stel_gap??null,titel_ok:g.titel_ok??null,uitslag:g.uitslag||null,
           weet:Object.entries((d.weet||{})[g.nr]||{}).sort((x,y)=>x[1].ms-y[1].ms||x[1].t-y[1].t).map(([m,x])=>({naam:m,ms:x.ms,eenheid:this.unit(d,m)})),
           rij:this.sorted((d.rij||{})[eh]||[]).map(x=>({song:x.song,label:x.label})),eenheden:ee,zonder:[],
-          kerst:!!g.kerst,kerst_weet:!!g.kerst_weet,stap:st,hints:hv,onthul:g.onthul??null,spelers:g.spelers||null,duels:g.duels||{},film:g.film||null,quiz_klaar:!!(d.quiz||{})[n],goud:this.goudInfo(d,eh),goud_lijst:g.kerst?Object.keys(GTEST).filter(m=>this.goudMag(d,m)).map(m=>({naam:m,eh:GTEST[m].gratis?'':this.unit(d,m),gratis:!!GTEST[m].gratis,bel:!!((d.gbel||{})[m]||{}).wacht,klaar:!!((d.gbel||{})[m]||{}).klaar})).sort((x,y)=>y.bel-x.bel):[],
+          kerst:!!g.kerst,kerst_weet:!!g.kerst_weet,stap:st,hints:hv,onthul:g.onthul??null,spelers:g.spelers||null,duels:g.duels||{},film:g.film||null,quiz_klaar:!!(d.quiz||{})[n],goud:this.goudInfo(d,eh),goud_lijst:g.kerst?Object.keys(GTEST).map(m=>({naam:m,speelt:this.goudMag(d,m),eh:GTEST[m].gratis||!this.goudMag(d,m)?'':this.unit(d,m),gratis:!!GTEST[m].gratis,bel:!!((d.gbel||{})[m]||{}).wacht,klaar:!!((d.gbel||{})[m]||{}).klaar})).sort((x,y)=>y.bel-x.bel):[],
           lobby:Object.entries(d.hier||{}).filter(([m,t])=>Date.now()-t<12*3600e3&&this.mag(d,m)).sort().map(([m,t])=>({naam:m,eenheid:this.unit(d,m),hier:Date.now()-t<180e3,kaart:!!((d.rij||{})[this.unit(d,m)]||[]).length})),
           nog_niet:NAMES.filter(m=>this.mag(d,m)&&!((d.hier||{})[m]&&Date.now()-d.hier[m]<12*3600e3)).sort(),munten_ik:eh?this.munten(d,eh):null,gespeeld:g.gespeeld||[],
           beurt_rij:!g.kerst&&g.fase==='plaatsen'&&g.beurt?this.sorted((d.rij||{})[g.beurt]||[]).map(x=>({label:x.label})):null,
@@ -1465,10 +1468,10 @@ function renderStart(){const s=S2,b=$('bStartBox');if(!s||!b)return;const L=opOr
         +(s.fase==='einde'||!s.spelers?'':z.length?`<p class="hl" style="margin:6px 0 0">Nog geen startkaart: <b>${z.map(esc).join(', ')}</b></p>`:wacht?`<p class="hl" style="margin:6px 0 0">Alle startkaarten liggen. ${s.volgende?esc(s.volgende)+' begint: s':'S'}can de eerste kaart.</p>`:'')
         +(laat.length?`<p class="hl" style="margin:10px 0 6px">Later ingelogd:</p><div class="row">${laat.map(x=>`<button class="btn ghost sm" data-erbij="${esc(x.naam)}">${esc(x.naam)} mag meedoen</button>`).join('')}</div>`:'')}
     h+='</div>'}
-  if(s.beheer&&s.kerst&&s.actief&&s.fase!=='einde'&&(s.eenheden||[]).length){const fi=s.stap&&s.stap.stap==='finale';
-    h+=`<div class="stdeel"><p class="stp">Top 10 invullen</p>${fi?`<p style="margin:0">De spelers vullen nu de top 10 in. Ingeleverd: ${(s.finale_in||[]).length} van ${s.eenheden.length}. Onthullen doe je in het vak Scannen.</p>`
-      :finAsk?`<div class="confirm" style="margin:0">Nu stoppen met kaarten en direct naar de top 10? Een kaart of vraag die nog openstaat, vervalt.${goudOpen().length?` Deze gouden kaarten zijn nog niet gespeeld: <b>${goudOpen().map(x=>esc(x.naam)).join(', ')}</b>.`:''}<div class="row" style="margin-top:8px"><button class="btn sm" id="finJa">Ja, naar de top 10</button><button class="btn ghost sm" id="finNee">Nee</button></div></div>`
-      :'<button class="btn ghost" id="finVraag">Direct naar de top 10 invullen</button>'}</div>`}
+  if(s.beheer&&s.kerst&&s.actief&&s.fase!=='einde'){const fi=s.stap&&s.stap.stap==='finale';
+    h+=`<div class="stdeel"><p class="stp">Finaleronde (top 10)</p>${fi?`<p style="margin:0">De spelers vullen nu de top 10 in. Ingeleverd: ${(s.finale_in||[]).length} van ${s.eenheden.length}. Onthullen doe je in het vak Scannen.</p>`
+      :finAsk?`<div class="confirm" style="margin:0">Nu stoppen met kaarten en de finaleronde starten? Een kaart of vraag die nog openstaat, vervalt.${goudOpen().length?` Deze gouden kaarten zijn nog niet gespeeld: <b>${goudOpen().map(x=>esc(x.naam)).join(', ')}</b>.`:''}<div class="row" style="margin-top:8px"><button class="btn sm" id="finJa">Ja, start de finale</button><button class="btn ghost sm" id="finNee">Nee</button></div></div>`
+      :`<button class="btn gold" id="finVraag"${(s.eenheden||[]).length?'':' disabled'}>▶ Start de finaleronde</button><p class="hl" style="margin:8px 0 0">${(s.eenheden||[]).length?'Iedereen zet dan op de telefoon de top 10 op volgorde. Kan op elk moment.':'Dit kan zodra er minstens één startkaart ligt.'}</p>`}</div>`}
   if(s.beheer&&s.actief&&(s.nr>0||s.spelers||(s.eenheden||[]).length||s.fase==='einde')){const q=NIEUWQ||[];
     h+=`<div class="stdeel">${!nieuwAsk?`<button class="btn ${s.fase==='einde'?'gold':'ghost'}" id="stNieuw">Nieuw spel</button>`
       :`<div class="confirm" style="margin:0">Alles wissen en opnieuw beginnen? Muzieklijnen, punten, gestelde vragen en gouden kaarten gaan weg. Iedereen blijft ingelogd en legt een nieuwe startkaart.
@@ -1910,7 +1913,7 @@ function renderFilm(){const f=S2&&S2.film;let el=$('filmTv');
 let GA=null, GTV='', GBEL=null, GSP='', GBH='';
 const goudL=()=>(S2&&S2.goud_lijst)||[];
 const goudWacht=()=>goudL().filter(x=>x.bel&&!x.klaar&&!(S2.goud&&S2.goud.voor===x.naam));   // belletje ging, vraag nog niet gesteld
-const goudOpen=()=>goudL().filter(x=>!x.klaar);
+const goudOpen=()=>goudL().filter(x=>!x.klaar&&x.speelt!==false);   // de finale wacht alleen op wie meespeelt
 function goudTeken(u){const r=goudL().filter(x=>x.eh===u);if(!r.length)return '';if(r.some(x=>x.bel&&!x.klaar))return `<span class="goudbel" title="Gouden belletje">${BELL.replace('heeft gedrukt','gouden belletje')}</span>`;
   return r.every(x=>x.klaar)?'<span class="goudster" title="Gouden kaart gespeeld" aria-label="gouden kaart gespeeld">★</span>':''}
 function goudKlank(){try{if(!AC)return;const t=AC.currentTime;[[1046.5,0],[1318.5,.14],[1568,.28],[2093,.42],[1568,.7],[2093,.84]].forEach(([f,d])=>[1,2.76].forEach((m,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m;
@@ -1927,7 +1930,7 @@ const goudN=g=>g.n||3, goudVragen=g=>goudN(g)===1?'1 vraag voor 1 punt':`${goudN
 const goudLied=g=>{const x=SONGS[g.song];if(!x)return `Een persoonlijke vraag van <b>${esc(g.voor)}</b>`;return `Over <b>${esc(x[1])}</b> van ${esc(x[0])}`};
 /* telefoon: het eigen gouden belletje */
 let BSIG='', belAsk=false;
-function renderBel(){const bh=curView==='vBeheer',b=$(bh?'belBoxA':'belBox'),s=S2,m=goudL().find(x=>x.naam===(sess&&sess.user)),st=s.stap&&s.stap.stap;
+function renderBel(){const bh=curView==='vBeheer',b=$(bh?'belBoxA':'belBox'),s=S2,m=goudL().find(x=>x.speelt!==false&&x.naam===(sess&&sess.user)),st=s.stap&&s.stap.stap;
   const aan=!!m&&!m.klaar&&s.kerst&&s.actief&&(s.nr>0||!!s.spelers)&&s.fase!=='einde'&&!['finale','uitslag'].includes(st)&&!(s.goud&&s.goud.voor===m.naam);{const o=$(bh?'belBox':'belBoxA');o.innerHTML='';o.classList.add('hide')}b.classList.toggle('hide',!aan);if(!aan){BSIG='';b.innerHTML='';belAsk=false;return}
   const fin=maxKaarten(s)>=8&&!['plaatsen','stelen'].includes(s.fase),sig=JSON.stringify([m.bel,belAsk,fin,bh]);if(sig===BSIG)return;BSIG=sig;
   b.innerHTML=m.bel?`<div class="belkaart wacht"><span class="belknop" style="cursor:default">${BELL.replace('heeft gedrukt','gouden belletje')}</span><div><b>Je belletje klinkt!</b><p>Jouw gouden kaart begint zodra deze ronde klaar is.</p></div></div>`
@@ -1968,9 +1971,9 @@ function renderGoudBeheer(){const L=goudL(),g=S2.goud,p=$('pGoud');p.classList.t
   const sig=JSON.stringify([L,g&&[g.voor,g.fase,g.i,g.mee,g.uit,g.n,g.bonus],an,GA&&GA.antwoord,vast,GBON]);if(sig===GBH)return;GBH=sig;let h='';
   if(!g){const w=goudWacht();GBON={};try{sessionStorage.removeItem('kh-bonus')}catch(e){}
     h=(w.length?`<div class="speed" style="margin-top:0"><p style="margin:0;font-weight:800;color:var(--goldl)">Het gouden belletje klinkt voor ${w.map(x=>esc(x.naam)).join(' en ')}</p><p style="margin:6px 0 0;font-size:14px">De gouden kaart begint vanzelf zodra deze ronde klaar is.</p></div>`:'')
-      +`<div class="alist">${L.map(x=>`<div class="arow"><span class="n">${esc(x.naam)}</span><span class="v mut" style="font-size:14px">${x.klaar?'★ gespeeld':x.bel?'<b style="color:var(--goldl)">🔔 belletje klinkt</b>':'nog niet gedrukt'}</span>${x.klaar?'':`<button class="btn ${x.bel?'gold':'ghost'} sm" data-gs="${esc(x.naam)}"${vast?' disabled':''}>Start</button>`}</div>`).join('')}</div>
-      <p class="mut" style="font-size:13px;margin-bottom:0">Spelers drukken zelf op het belletje op hun telefoon. Lukt dat niet, dan start jij de kaart met de knop.</p>`}
-  else{const doet=[g.eh,...g.mee.filter(x=>!g.uit.includes(x))].filter(Boolean),sg=SONGS[g.song],n=goudN(g),leeg=g.gratis&&!doet.length;
+      +`<div class="alist">${L.map(x=>`<div class="arow"><span class="n">${esc(x.naam)}</span><span class="v mut" style="font-size:14px">${x.klaar?'★ gespeeld':x.bel?'<b style="color:var(--goldl)">🔔 belletje klinkt</b>':x.speelt===false?'speelt niet mee':'nog niet gedrukt'}</span>${x.klaar?'':`<button class="btn ${x.bel?'gold':'ghost'} sm" data-gs="${esc(x.naam)}"${vast||!S2.actief?' disabled':''}>Start</button>`}</div>`).join('')}</div>
+      <p class="mut" style="font-size:13px;margin-bottom:0">Spelers drukken zelf op het belletje op hun telefoon. Jij kunt iedere kaart ook zelf starten, ook van iemand die niet is ingelogd. Speelt diegene niet mee, dan is de vraag alleen voor de anderen.${vast?' <b>Draai eerst de kaart om die nu ligt.</b>':''}</p>`}
+  else{const doet=[g.eh,...g.mee.filter(x=>!g.uit.includes(x))].filter(Boolean),sg=SONGS[g.song],n=goudN(g),leeg=!doet.length;
     h=`<p style="margin:0;font-weight:800;color:var(--goldl)">${esc(g.voor)}${sg?` · ${esc(sg[1])} – ${esc(sg[0])}`:' · persoonlijke vraag'}</p>`;
     if(g.fase==='meedoen')h+=`<p style="margin:8px 0;font-size:14px">${g.gratis?'Iedereen doet gratis mee. Een fout antwoord is eruit.':'Wie doet er mee? Dat kiezen de anderen op hun telefoon (−2 punten).'}</p><p style="margin:0 0 10px"><b>Doen mee:</b> ${g.mee.map(esc).join(', ')||'nog niemand'}</p>
       <div class="row"><button class="btn gold" id="gNaar">Stel vraag 1 (1 punt)</button><button class="btn ghost sm" id="gStop">Afbreken</button></div>`;
@@ -2023,7 +2026,7 @@ function renderGoudTv(){const g=S2.goud;if(!g){if(GTV){GTV='';renderGoudTv.b=nul
   if(GTV!==k&&best&&renderGoudTv.b===best&&$('gtMedia')&&$('gtMedia').childNodes.length&&g.i){GTV=k;   // zelfde filmpje: laat het doorlopen, verander alleen de vraag
     const t=$('bordBox').querySelector('.goudtv');t.querySelector('.gk').outerHTML=goudKop(g);t.querySelector('h2').textContent=g.vraag;const f=t.querySelector('video');if(f&&f.ended){f.currentTime=0;f.play().catch(()=>{})}}
   if(GTV!==k){GTV=k;goudStil();renderGoudTv.b=best;
-    $('bordBox').innerHTML=`<div class="goud goudtv${g.i&&g.vraag.length>120?' lang':''}${groot?' groot':''}">${goudKop(g)}<div class="gi"><p class="gl">${goudLied(g)}</p><h2${g.i&&(g.vraag.length>100||g.media)?' style="font-size:clamp(24px,2.9vw,42px)"':''}>${g.i?esc(g.vraag):g.gratis?'Iedereen doet mee!':'Wie doet er mee?'}</h2>${g.i?'':`<p class="gl" style="margin-top:14px">${g.gratis?`${goudVragen(g)}. Meedoen is gratis, maar fout is eruit.`:`3 vragen voor 1, 2 en 3 punten. Meedoen kost 2 punten: kies op je telefoon. Fout is eruit, behalve voor ${esc(g.voor)}.`}</p>`}
+    $('bordBox').innerHTML=`<div class="goud goudtv${g.i&&g.vraag.length>120?' lang':''}${groot?' groot':''}">${goudKop(g)}<div class="gi"><p class="gl">${goudLied(g)}</p><h2${g.i&&(g.vraag.length>100||g.media)?' style="font-size:clamp(24px,2.9vw,42px)"':''}>${g.i?esc(g.vraag):g.gratis?'Iedereen doet mee!':'Wie doet er mee?'}</h2>${g.i?'':`<p class="gl" style="margin-top:14px">${g.gratis?`${goudVragen(g)}. Meedoen is gratis, maar fout is eruit.`:`3 vragen voor 1, 2 en 3 punten. Meedoen kost 2 punten: kies op je telefoon. Fout is eruit${g.eh?`, behalve voor ${esc(g.voor)}`:''}.`}</p>`}
       <div id="gtRes"></div><div class="gmedia" id="gtMedia"></div><div class="gchips" id="gtChips"></div></div></div><div class="bboard" id="gtStand"></div>`;
     if(!g.i)goudKlank();if(g.media&&g.fase==='vraag')goudMedia($('gtMedia'),g.media)}
   const bn=g.binnen||[],un=g.uitslag||[];const gt=$('bordBox').querySelector('.goudtv');if(gt)gt.classList.toggle('goed',g.fase==='goed');
@@ -2090,18 +2093,19 @@ const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(
 function updProg(){$('prog').style.width=(A.dur?Math.min(100,A.pos/A.dur*100):0)+'%';$('pos').textContent=fmt(A.pos)+(A.dur?' / '+fmt(A.dur):'')}
 function setPlaying(v){A.playing=v;if(v&&S2&&((curView==='vBeheer'&&SP&&SP.song===cardId)||(S2.kaart&&S2.kaart.song===cardId)))klokStart();$('disc').classList.toggle('spin',v);const b=$('playBtn');b.textContent=v?'❚❚':'▶';b.setAttribute('aria-label',v?'Pauzeer':'Speel het nummer')}
 function setSrc(t){A.src=t;$('srcTxt').textContent=t}
-function stopAudio(){try{A.ctl&&A.mode==='sp'&&A.ctl.pause()}catch(e){}try{A.audio&&A.audio.pause()}catch(e){}setPlaying(false);A.pos=0;A.dur=0;A.loaded=null;setSrc('');updProg()}
+function stopAudio(){A.wilS=null;try{A.ctl&&A.mode==='sp'&&A.ctl.pause()}catch(e){}try{A.audio&&A.audio.pause()}catch(e){}setPlaying(false);A.pos=0;A.dur=0;A.loaded=null;setSrc('');updProg()}
 function renderFallback(){const f=$('fallback');if(cardId===null)return;
+  if(A.fragment===cardId&&!IN_CLAUDE){f.innerHTML=`<b>Spotify speelt hier niet het hele nummer.</b> Dat gebeurt als deze browser niet bij Spotify Premium is ingelogd. <a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Log in bij Spotify</a> en ververs daarna deze pagina, of <a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">open het nummer in de Spotify-app</a>.`;return}
   f.innerHTML=(IN_CLAUDE||A.failed===cardId)?`Speelt er niets? ${IN_CLAUDE?'In Claude kan de speler niet laden. ':''}<a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">Open in Spotify</a> (laat iemand anders het scherm vasthouden).`:''}
 $('playBtn').onclick=async()=>{
   if(cardId===null)return;
   const slot=speelSlot();if(slot){toast(slot);return}
-  if(A.playing){if(A.mode==='sp'){try{A.ctl.pause()}catch(e){}}else if(A.audio)A.audio.pause();setPlaying(false);return}
+  if(A.playing){A.wilS=null;if(A.mode==='sp'){try{A.ctl.pause()}catch(e){}}else if(A.audio)A.audio.pause();setPlaying(false);return}
   if(!A.audio){A.audio=new Audio();A.audio.play().catch(()=>{});
     A.audio.addEventListener('timeupdate',()=>{if(A.mode!=='it')return;A.pos=A.audio.currentTime;A.dur=A.audio.duration||30;updProg()});
     A.audio.addEventListener('pause',()=>{if(A.mode==='it')setPlaying(false)});A.audio.addEventListener('play',()=>{if(A.mode==='it')setPlaying(true)})}
   A.wil=true;
-  if(A.loaded===cardId){if(A.mode==='sp'){try{A.ctl.resume?A.ctl.resume():A.ctl.togglePlay()}catch(e){}}else if(A.audio){A.audio.play().catch(()=>{})}return}
+  if(A.loaded===cardId){if(A.mode==='sp'){A.wilS=cardId;A.herN=0;try{A.ctl.resume?A.ctl.resume():A.ctl.togglePlay()}catch(e){}}else if(A.audio){A.audio.play().catch(()=>{})}return}
   const song=cardId;A.loaded=song;A.pos=0;A.dur=0;updProg();setSrc('laden…');
   const ok=await playSpotify(song);
   if(!ok&&cardId===song){const ok2=await playItunes(song);if(!ok2&&cardId===song){A.failed=song;A.loaded=null;setSrc('');renderFallback();toast('Het nummer wil niet starten. Probeer de link onder de plaat.')}}
@@ -2113,19 +2117,38 @@ let ctlP=null;A.pre=null;A.preW=null;A.wil=false;
 function spCtl(uri){if(ctlP)return ctlP;return ctlP=(async()=>{const api=A.api||await apiP;if(!api){ctlP=null;return null}
   return new Promise(r=>{let ok=false;const klaar=c=>{if(!ok){ok=true;if(!c)ctlP=null;r(c)}};
     api.createController($('spEmbed'),{uri,width:300,height:80},ctl=>{A.ctl=ctl;A.uri=uri;A.laadT=Date.now();A.klaar=false;
-      ctl.addListener('playback_update',e=>{const d=(e&&e.data)||{};if(A.pre!==null&&!A.wil){if(d.isPaused===false)try{ctl.pause()}catch(x){}return}if(A.onUpd)A.onUpd(e)});   // klaarzetten mag nooit vanzelf gaan spelen
+      ctl.addListener('playback_update',e=>{const d=(e&&e.data)||{};if(A.pre!==null&&!A.wil){if(d.isPaused===false){if(spRaakt()&&cardId!==null&&A.pre===cardId&&!speelSlot()){A.loaded=cardId;A.fragment=null;playSpotify(cardId)}else try{ctl.pause()}catch(x){}}return}if(A.onUpd)A.onUpd(e)});   // klaarzetten mag nooit vanzelf gaan spelen
       ctl.addListener('ready',()=>{A.klaar=true;klaar(ctl);const f=A.onKlaar;A.onKlaar=null;if(f)f()});
       setTimeout(()=>klaar(ctl),2500)});
     setTimeout(()=>klaar(A.ctl||null),8000)})})()}
-function spLaad(uri,f){A.klaar=false;A.uri=uri;A.laadT=Date.now();A.onKlaar=f||null;A.ctl.loadUri(uri)}
+function spLaad(uri,f,vanaf){A.klaar=false;A.uri=uri;A.laadT=Date.now();A.onKlaar=f||null;if(vanaf)A.ctl.loadUri(uri,false,Math.floor(vanaf));else A.ctl.loadUri(uri)}
+/* Zichtbaar in beheer zodra er een kaart is; bedient de spelleider de speler van Spotify zelf, dan respecteren we dat. */
+const spRaakt=()=>{const e=document.activeElement;return !!(e&&e.tagName==='IFRAME'&&$('spWrap').contains(e))};
+function spZicht(){const z=curView==='vBeheer'&&cardId!==null&&!!A.ctl&&!!sess&&!(S2&&(S2.goud||S2.film));$('spWrap').classList.toggle('zicht',z);document.body.classList.toggle('metsp',z)}
+setInterval(spZicht,700);
+/* Bewaker: valt het nummer stil terwijl niemand op pauze drukte, dan gaat het vanzelf verder (eerst hervatten, dan opnieuw laden op dezelfde plek). */
+A.wilS=null;A.herN=0;A.evN=0;A.evT=0;A.evPos=0;A.herT=0;A.stil=0;
+function spHerstel(i){if(A.wilS!==i||cardId!==i||A.mode!=='sp'||Date.now()-A.herT<1700)return;const pos=A.evPos;
+  if(A.herN>=4){A.wilS=null;setPlaying(false);A.fragment=i;renderFallback();toast('Spotify stopt dit nummer steeds. Kijk onder de plaat.');return}
+  A.herN++;A.herT=Date.now();A.evT=Date.now();A.geenVoor=true;setSrc('verder…');
+  if(A.herN%2){try{A.ctl.resume?A.ctl.resume():A.ctl.play()}catch(e){}}
+  else{const go=()=>{if(A.wilS===i&&cardId===i)try{A.ctl.play()}catch(e){}};try{spLaad(spUri(i),go,pos)}catch(e){}setTimeout(go,900)}}
+function spVolg(i,d){const pos=(d.position||0)/1000,dur=(d.duration||0)/1000,nu=Date.now();
+  if(d.isPaused===false&&!d.isBuffering&&pos>A.evPos+.05){A.evN++;if(pos-A.herPos>12)A.herN=0;A.evPos=pos;A.evT=nu}
+  else if(d.isPaused===false&&pos<A.evPos-3&&nu-A.herT>4000){A.evPos=pos;A.evT=nu}
+  if(d.isPaused&&A.wilS===i&&A.evPos>.5){if(spRaakt()){A.wilS=null;return}
+    if(dur&&A.evPos>dur-2.5){A.wilS=null;if(dur<=35){A.fragment=i;renderFallback()}return}
+    A.herPos=A.evPos;setTimeout(()=>{if(A.wilS===i&&Date.now()-A.evT>500)spHerstel(i)},700)}}
+setInterval(()=>{const i=A.wilS;if(i===null||i===undefined||cardId!==i||A.mode!=='sp'||A.evN<4||spRaakt())return;   // alleen als Spotify de stand regelmatig meldt
+  if(Date.now()-A.evT>2400&&!(A.dur&&A.evPos>A.dur-2.5)){A.herPos=A.evPos;spHerstel(i)}},1000);
 function spWarm(){if(!IN_CLAUDE&&!ctlP)spCtl(spUri(cardId!==null?cardId:0))}
-async function klaarzetten(i){if(IN_CLAUDE||i===null||A.preW===i)return;A.preW=i;const ctl=await spCtl(spUri(i));
+async function klaarzetten(i){if(IN_CLAUDE||i===null||A.preW===i||A.geenVoor)return;A.preW=i;const ctl=await spCtl(spUri(i));
   if(!ctl||A.preW!==i||cardId!==i||A.playing||A.loaded!==null||goudStil.aan)return;
   A.wil=false;A.pre=i;if(A.uri!==spUri(i))try{spLaad(spUri(i))}catch(e){A.pre=null}}
 function playSpotify(i){return new Promise(async res=>{
   const uri=spUri(i);let done=false,gezien=false;const finish=v=>{if(!done){done=true;A.onKlaar=null;res(v)}};
-  A.wil=true;A.onUpd=e=>{const d=(e&&e.data)||{};if(cardId!==i)return;A.dur=(d.duration||0)/1000;A.pos=(d.position||0)/1000;updProg();if(d.isPaused===false)gezien=true;
-    if(d.isPaused===false&&!d.isBuffering){A.mode='sp';setPlaying(true);setSrc(A.dur>35?'Spotify':'Spotify-fragment');finish(true)}
+  A.wil=true;A.wilS=i;A.herN=0;A.evN=0;A.evPos=0;A.evT=Date.now();A.herPos=0;A.herT=0;A.fragment=null;A.onUpd=e=>{const d=(e&&e.data)||{};if(cardId!==i)return;spVolg(i,d);A.dur=(d.duration||0)/1000;A.pos=(d.position||0)/1000;updProg();if(d.isPaused===false)gezien=true;
+    if(d.isPaused===false&&!d.isBuffering){A.mode='sp';setPlaying(true);setSrc(A.dur>35?'Spotify, heel nummer':'Spotify, alleen een stukje');if(A.dur&&A.dur<=35&&A.fragment!==i){A.fragment=i;renderFallback()}if(!done)finish(true)}
     else if(d.isPaused&&A.mode==='sp')setPlaying(false)};
   const mag=()=>!done&&!gezien&&cardId===i&&A.loaded===i, tryPlay=()=>{if(mag())try{A.ctl.play()}catch(e){}};
   const opnieuw=()=>{if(!mag())return;try{spLaad(uri,tryPlay)}catch(e){}setTimeout(tryPlay,700)};   // zoals voorheen: laden en na 0,7 s starten
@@ -2163,7 +2186,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='24 dec 12:39:00';
+const VERSIE='24 dec 13:12:36';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
