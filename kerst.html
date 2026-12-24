@@ -516,7 +516,7 @@ button.die{cursor:pointer}.dice{display:flex;gap:8px;flex-wrap:wrap}
     <li><b>Fout gelegd of weet de beurt het niet?</b> Dan krijgt de snelste de beurt: noem hardop artiest en titel en leg de kaart in je eigen lijn. Allebei goed? Dan is de kaart voor jou.</li>
     <li><b>Punten (gewone spel).</b> Artiest en titel goed genoemd als je aan de beurt bent = +1 punt, ook als de kaart fout ligt. 1 punt: <b>overslaan</b> en een nieuwe kaart pakken. 1 punt: <b>HITSTER!</b> Ligt de kaart van een ander volgens jou fout, leg je punt op de goede plek in diens lijn; klopt het, dan is de kaart voor jou (het punt is altijd op). 3 punten: <b>een kaart kopen</b>, die meteen goed in je lijn komt.</li>
     <li><b>Winnen.</b> Wie als eerste het aantal kaarten van het doel in de lijn heeft, wint.</li>
-    <li><b>Kerst-editie.</b> Artiest + titel = 1 punt, en alleen dan mag je de kaart leggen en het jaartal raden: goed gelegd op plek in de familielijst = +1 en houden, jaartal precies goed = +1, jaartal goed (3 jaar speling) = dobbelen. Artiest of titel fout? Dan gaat de beurt direct naar de eerste die op Deze weet ik drukte. Blauw (1, 6) is een vraag voor wie aan de beurt is, rood (2, 4) een vraag voor iedereen, groen (3, 5) een actie met een ander: 1/4 stemvraag, 2/6 kennisvraag, 3 uitbeelden in 30 seconden, 5 duel. Goed = +1; wie aan de beurt is krijgt er ook een geheime aanwijzing bij. Wie als eerste 8 kaarten goed heeft krijgt 3 bonuspunten, en dan volgt de finale: zet de top 10 op volgorde (juist nummer 1 punt, juiste plek nog 1 punt). De spelleider kan Deze weet ik aan zetten: weet wie aan de beurt is artiest en titel niet, dan krijgt de snelste de beurt (drukken kan tot 30 seconden nadat het nummer begint; drukt niemand op tijd, dan geen punten): artiest en titel goed +1, fout −1; juiste plek +1 en de kaart houden.</li>
+    <li><b>Kerst-editie.</b> Artiest + titel = 1 punt, en alleen dan mag je de kaart leggen en het jaartal raden: goed gelegd op plek in de familielijst = +1 en houden, jaartal precies goed = +1, jaartal goed (3 jaar speling) = dobbelen. Artiest of titel fout? Dan gaat de beurt direct naar de eerste die op Deze weet ik drukte. Blauw (1, 6) is een vraag voor wie aan de beurt is, rood (2, 4) een vraag voor iedereen, groen (3, 5) een actie met een ander: 1/4 stemvraag, 2/6 kennisvraag, 3 uitbeelden in 30 seconden, 5 duel. Goed = +1; wie aan de beurt is krijgt er ook een geheime aanwijzing bij. Vanaf 5 kaarten in iemands lijn kan de spelleider de finaleronde starten. Wie als eerste 8 kaarten heeft krijgt 3 bonuspunten; dan kiest de spelleider: finale of nog doorspelen. In de finale: zet de top 10 op volgorde (juist nummer 1 punt, juiste plek nog 1 punt). De spelleider kan Deze weet ik aan zetten: weet wie aan de beurt is artiest en titel niet, dan krijgt de snelste de beurt (drukken kan tot 30 seconden nadat het nummer begint; drukt niemand op tijd, dan geen punten): artiest en titel goed +1, fout −1; juiste plek +1 en de kaart houden.</li>
     <li><b>Gouden kaart.</b> Iedere speler heeft op de eigen telefoon een gouden belletje. Druk erop wanneer jij wilt; het kan maar één keer. Ligt er een kaart, dan begint jouw gouden kaart zodra die ronde klaar is. Je krijgt 3 vragen over een van jouw nummers: voor 1, 2 en 3 punten. Een fout antwoord geeft geen punten, maar jij mag altijd door. Anderen doen mee voor één keer 2 punten, maar liggen er bij een fout antwoord uit. Ook Maarten heeft een gouden belletje: aan zijn kaart doet iedereen gratis mee, maar fout is eruit. De finale begint pas als iedereen de gouden kaart heeft gespeeld.</li>
   </ol>
   <p class="mut" style="font-size:13px">Tip: zet het geluid van je telefoon aan; je hoort een pling als je aan de beurt bent.</p>
@@ -1368,7 +1368,7 @@ function renderBeheerCard(){
   }else{
     if(s&&s.kerst&&s.stap&&s.stap.stap==='duel')html+=kerstStapHTML(s);
     if(s&&s.fase==='einde'&&s.winnaar&&!s.kerst)html+=`<div class="speed" style="margin-top:0">${winnaarHTML(s)}<p style="margin:6px 0 0;font-size:14px;color:var(--mut)">Start een nieuw spel in het vak Spel starten.</p></div>`;
-    if(s&&(s.fase==='onthuld'||s.fase==='einde')&&s.kaart){const [a,t]=SONGS[s.kaart.song];html+=`<div class="speed" style="margin-top:${s.fase==='einde'?'10':'0'}px"><p style="margin:0;font-weight:800">Kaart ${s.kaart.song+1} · ${esc(t)} – ${esc(a)} (${esc(s.kaart.label)})</p><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">${uitslagTekst(s)}</p></div>`}
+    if(s&&(s.fase==='onthuld'||s.fase==='einde')&&s.kaart&&SONGS[s.kaart.song]){const [a,t]=SONGS[s.kaart.song];html+=`<div class="speed" style="margin-top:${s.fase==='einde'?'10':'0'}px"><p style="margin:0;font-weight:800">Kaart ${s.kaart.song+1} · ${esc(t)} – ${esc(a)} (${esc(s.kaart.label)})</p><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">${uitslagTekst(s)}</p></div>`}
     if(cardId===null)html+='<p class="mut">Scan een kaartje of typ het nummer rechtsonder op de voorkant.</p>';
     else{const [a,t,y]=SONGS[cardId], p=RK?RK.pos[cardId]:null, used=(sp.gespeeld||[]).includes(cardId);
       html+=`<div class="scard"><div class="k">Kaart ${cardId+1}</div><div class="a">${esc(a)}</div><div class="t">${esc(t)}</div><div class="m"><span><small>jaartal</small>${y}</span><span><small>familielijst</small>${p?(p<=100?'#'+p:p+' <small style="display:inline">buiten</small>'):'–'}</span></div></div>`;
@@ -1420,7 +1420,7 @@ function renderSpel(){
   const R=sp.rijen||{}, names=s.actief?(s.eenheden||[]).slice():[], k={beheer:s.beheer,modus:s.modus,teams:s.teams,doel:s.doel,kerst:!!s.kerst,kerst_weet:!!s.kerst_weet};
   const bezig=s.actief&&s.nr>0&&s.fase!=='einde';
   b.innerHTML=kzHTML(k,bezig,true)+
-    `<p class="kznote">${k.kerst?'Kerst-editie: op plek in de familielijst, met jou als spelleider; finale zodra iemand 8 kaarten goed heeft. ':''}${bezig?'Het spel is begonnen: keuzes aanpassen kan weer na een nieuw spel.':'Zolang er nog geen kaart gespeeld is, gelden je keuzes meteen.'}</p>
+    `<p class="kznote">${k.kerst?'Kerst-editie: op plek in de familielijst, met jou als spelleider; bij 5 en bij 8 kaarten in een lijn vraagt Beheer of je de finaleronde wilt starten. ':''}${bezig?'Het spel is begonnen: keuzes aanpassen kan weer na een nieuw spel.':'Zolang er nog geen kaart gespeeld is, gelden je keuzes meteen.'}</p>
     ${!s.beheer&&!bezig&&s.fase!=='einde'?`<p style="margin:12px 0 0;font-weight:800">Wachtkamer</p>${wachtHTML(s)}<p class="hl">Spelers loggen in en leggen hun startkaart. Iedereen er? Leg dan de eerste kaart voor.</p>`:''}
     ${bezig||s.fase==='einde'?(names.length?`<div class="plist">${names.sort().map(n=>`<div>${esc(n)}<span class="mut" style="font-weight:600">${(R[n]||[]).length?`${R[n].length} kaart${R[n].length===1?'':'en'}`:'kiest een startkaart…'}</span><span class="s">${s.fase==='plaatsen'&&s.beurt===n?'<span style="color:var(--goldl)">aan de beurt</span>':s.volgende===n&&s.fase!=='plaatsen'?'<span class="mut">volgende</span>':''}</span></div>`).join('')}</div>`:''):''}
     ${s.teams?`<p style="margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut)">Teams</p><p style="margin:0;font-size:14px">${Object.entries(sp.leden||{}).map(([n,t])=>esc(n)+' → '+esc(t)).join(' · ')||'Nog niemand heeft een team gekozen.'}</p>`:''}
@@ -1674,6 +1674,11 @@ function kerstLiveWire(){setTimeout(foutDoor,0);const on=(id,f)=>{const e=$(id);
   on('kTiG',()=>oordeel(true));on('kTiF',()=>oordeel(false));on('kFlip',kerstOmdraaien);
   const j=$('kJaar');if(j)j.oninput=()=>{KJ.jaar=j.value;$('kJv').innerHTML=jaarOordeel(j.value,SONGS[SP.song][2])}}
 function maxKaarten(s){return Math.max(0,...(s.stand||[]).map(x=>x.kaarten))}
+/* Bij 5 en bij 8 kaarten in een lijn kiest de spelleider: finaleronde starten of doorspelen (Maarten, 24 dec 2026, 13:59).
+   FINW = de hoogste grens waarbij hij voor doorspelen koos; begint bij een nieuw spel opnieuw. */
+let FINW=+ls.get('kh-finw')||0;
+const finWZet=n=>{FINW=n;ls.set('kh-finw',String(n))};
+function finVraagNu(s){if(!s||!s.kerst||!s.actief||s.fase==='einde')return 0;const m=maxKaarten(s);if(m<5){if(FINW)finWZet(0);return 0}const g=m>=8?8:5;return g>FINW?g:0}
 async function startFinale(){if(!RK)await loadRank(true);if(!RK){toast('De uitslag is nodig voor de finale');return}
   await kStap({stap:'finale',pool:mix(RK.order.slice(0,20))});toast('De finale is begonnen')}
 /* spelleider: kaarten overslaan en meteen de top 10 laten invullen (Maarten, 24 dec 2026) */
@@ -1681,8 +1686,12 @@ async function naarFinale(){if(S2.goud){toast('Rond eerst de gouden kaart af');r
   try{if(['plaatsen','stelen'].includes(S2.fase)){await rpc('kh_admin_herstel',{p_token:tok()});stopAudio()}if(S&&S.open)await rpc('kh_admin_sluit',{p_token:tok()});KK=null;await startFinale();vakZet('pScan',false);poll(true)}catch(e){toast(e.message)}}
 /* het vak Scannen in beheer tijdens een stap van de Kerst-editie; geeft html of '' (dan gewoon voorleggen) */
 function kerstStapHTML(s){const st=s.stap;if(!st||st.stap==='klaar'){
-    if(s.actief&&s.fase!=='einde'&&maxKaarten(s)>=8){const w=(s.stand||[]).find(x=>x.kaarten>=8);return `<div class="speed" style="margin-top:0"><p style="margin:0;font-weight:800;color:var(--goldl)">${esc(w?w.naam:'')} heeft als eerste 8 kaarten goed in de lijn: +3 bonuspunten!</p>${goudOpen().length?`<p style="margin:6px 0 0;font-size:14px">De finale wacht nog op de gouden kaart van: <b>${goudOpen().map(x=>esc(x.naam)).join(', ')}</b>. Zij drukken zelf op hun belletje, of jij start de kaart in het vak Gouden kaarten.</p><button class="btn ghost sm" id="kFin" style="margin-top:10px">Toch meteen naar de finale</button>`
-      :`<p style="margin:6px 0 0;font-size:14px">Tijd voor de finale: iedereen zet de top 10 op volgorde.</p><button class="btn gold" id="kFin" style="margin-top:10px">Start de finale</button>`}</div>`}
+    const g=finVraagNu(s);if(g){const w=(s.stand||[]).filter(x=>x.kaarten>=g).map(x=>x.naam),o=goudOpen();
+      return `<div class="speed" style="margin-top:0"><p style="margin:0;font-weight:800;color:var(--goldl)">${stLijst(w.map(esc))} ${w.length>1?'hebben':'heeft'} ${g} kaarten in de lijn${g===8?' (+3 bonuspunten voor de eerste)':''}!</p>
+        <p style="margin:6px 0 0;font-size:16px;font-weight:800">Nu de finaleronde starten of nog doorspelen?</p>
+        ${o.length?`<p style="margin:6px 0 0;font-size:14px">Nog niet gespeelde gouden kaarten: <b>${o.map(x=>esc(x.naam)).join(', ')}</b>. Speel die liefst eerst: in de finale werken de belletjes niet meer.</p>`:''}
+        <div class="row" style="margin-top:12px"><button class="btn gold" id="kFin">▶ Start de finaleronde</button><button class="btn ghost" id="kDoor">Nog doorspelen</button></div>
+        ${g===5?'<p class="mut" style="margin:8px 0 0;font-size:13px">Speel je door, dan komt de vraag terug bij 8 kaarten. Starten kan ook altijd in het vak Spel starten.</p>':'<p class="mut" style="margin:8px 0 0;font-size:13px">Speel je door, dan start je de finale zelf in het vak Spel starten.</p>'}</div>`}
     return ''}
   const z=st.zijde,zz=ZIJDE[z]||{};let h='';
   if(kkAan(s))h=kkHTML();
@@ -1720,7 +1729,7 @@ function kerstStapHTML(s){const st=s.stap;if(!st||st.stap==='klaar'){
   else if(st.stap==='uitslag'){h=`<p style="margin:0;font-weight:800;color:var(--goldl)">De top 10 is onthuld</p>${topHTML(st)}<p class="mut" style="font-size:13px">Start een nieuw spel in het vak Spel starten.</p>`}
   return `<div class="speed kstap" style="margin-top:0">${h}</div>`}
 function kerstStapWire(){const s=S2,st=s.stap||{},c=$('bCard');const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on('kFin',startFinale);
+  on('kFin',startFinale);on('kDoor',()=>{finWZet(maxKaarten(S2)>=8?8:5);renderBeheerCard()});
   c.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>kerstZijde(+b.dataset.z));
   c.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>{const q=KK&&KK.vragen[+b.dataset.kk];if(!q)return;c.querySelectorAll('[data-kk]').forEach(x=>x.disabled=true);kkStel(q)});
   on('kkTerug',()=>{KK=null;renderBeheerCard()});
@@ -1741,7 +1750,6 @@ function kerstStapWire(){const s=S2,st=s.stap||{},c=$('bCard');const on=(id,f)=>
     if(cardId!==null&&cardId!==SP.song){try{await rpc('kh_admin_gespeeld',{p_token:tok(),p_song:cardId})}catch(e){}}
     stopAudio();await kStap({stap:'klaar',beurt:st.beurt})});
   on('kOnthul',async()=>{try{await rpc('kh_admin_finale_uitslag',{p_token:tok()});poll(true)}catch(e){toast(e.message)}});
-  if(s.actief&&s.fase!=='einde'&&(!st.stap||st.stap==='klaar')&&maxKaarten(s)>=8&&RK&&!s.goud&&!goudOpen().length&&startFinale.auto!==s.nr){startFinale.auto=s.nr;startFinale()}
 }
 function topHTML(st){const top=st.top||[];return `<ol class="top10">${top.map((i,k)=>`<li><span class="pl">#${k+1}</span><span><b>${esc(SONGS[i][1])}</b><br><small>${esc(SONGS[i][0])}</small></span></li>`).join('')}</ol>
   ${Object.keys(st.finale||{}).length?`<p style="margin:8px 0 0;font-size:14px">Finalepunten: ${Object.entries(st.finale).sort((a,b)=>b[1]-a[1]).map(([u,p])=>esc(u)+' '+p).join(' · ')}</p>`:''}`}
@@ -1883,7 +1891,7 @@ function renderBord(){
        <div style="text-align:left;max-width:520px"><div class="sub" style="margin:0 0 8px">Scan de code, tik op je naam en leg je startkaart.</div><div class="sub" style="font-size:18px;opacity:.8">${esc(SPEL_URL.replace('https://',''))}</div></div></div>${wachtHTML(S2,true)}`
     :vtv?`<h2 class="big">${esc(v.tekst)}</h2><div class="sub">${v.goed?'Antwoord: '+esc(v.goed):'Gesloten'}</div>`
     :S2.nr>0&&S2.volgende&&S2.fase!=='einde'?`<h2 class="big">${esc(S2.volgende)} is aan de beurt</h2><div class="sub">${S2.kaart&&S2.fase==='onthuld'?`Vorige kaart: ${esc(SONGS[S2.kaart.song][1])} – ${esc(SONGS[S2.kaart.song][0])} (${esc(S2.kaart.label)})`:'Pak het volgende kaartje'}</div>`:`<h2 class="big">Familie Hits</h2><div class="sub">Het spel begint zo</div>`)+
-    `${S2.actief?`<p class="bdoel">${S2.kerst?'Kerst-editie · finale bij 8 kaarten':'Spelen tot '+S2.doel+' kaarten'}</p>`:''}<div class="bboard">${gewoneStand(S2.stand).map((x,i)=>`<div class="${gedrukt(x.naam)?'rang':''}"><span class="r">${i+1}</span>${nmHTML(x.naam)}<span style="font:600 16px Nunito,sans-serif;color:var(--mut);margin-left:12px">${x.kaarten} kaart${x.kaarten===1?'':'en'} · ${S2.kerst?x.punten:(x.munten??0)} punt${(S2.kerst?x.punten:x.munten)===1?'':'en'}</span><span class="p">${S2.kerst?x.punten:x.kaarten}</span></div>`).join('')}</div>`;
+    `${S2.actief?`<p class="bdoel">${S2.kerst?'Kerst-editie · finale mogelijk vanaf 5 kaarten':'Spelen tot '+S2.doel+' kaarten'}</p>`:''}<div class="bboard">${gewoneStand(S2.stand).map((x,i)=>`<div class="${gedrukt(x.naam)?'rang':''}"><span class="r">${i+1}</span>${nmHTML(x.naam)}<span style="font:600 16px Nunito,sans-serif;color:var(--mut);margin-left:12px">${x.kaarten} kaart${x.kaarten===1?'':'en'} · ${S2.kerst?x.punten:(x.munten??0)} punt${(S2.kerst?x.punten:x.munten)===1?'':'en'}</span><span class="p">${S2.kerst?x.punten:x.kaarten}</span></div>`).join('')}</div>`;
 }
 
 
@@ -1933,10 +1941,10 @@ const goudLied=g=>{const x=SONGS[g.song];if(!x)return `Een persoonlijke vraag va
 let BSIG='', belAsk=false;
 function renderBel(){const bh=curView==='vBeheer',b=$(bh?'belBoxA':'belBox'),s=S2,m=goudL().find(x=>x.speelt!==false&&x.naam===(sess&&sess.user)),st=s.stap&&s.stap.stap;
   const aan=!!m&&!m.klaar&&s.kerst&&s.actief&&(s.nr>0||!!s.spelers)&&s.fase!=='einde'&&!['finale','uitslag'].includes(st)&&!(s.goud&&s.goud.voor===m.naam);{const o=$(bh?'belBox':'belBoxA');o.innerHTML='';o.classList.add('hide')}b.classList.toggle('hide',!aan);if(!aan){BSIG='';b.innerHTML='';belAsk=false;return}
-  const fin=maxKaarten(s)>=8&&!['plaatsen','stelen'].includes(s.fase),sig=JSON.stringify([m.bel,belAsk,fin,bh]);if(sig===BSIG)return;BSIG=sig;
+  const fin=maxKaarten(s)>=5,sig=JSON.stringify([m.bel,belAsk,fin,bh]);if(sig===BSIG)return;BSIG=sig;
   b.innerHTML=m.bel?`<div class="belkaart wacht"><span class="belknop" style="cursor:default">${BELL.replace('heeft gedrukt','gouden belletje')}</span><div><b>Je belletje klinkt!</b><p>Jouw gouden kaart begint zodra deze ronde klaar is.</p></div></div>`
     :belAsk?`<div class="belkaart"><div><b>Je gouden kaart nu spelen?</b><p>${m.gratis?'Dit kan maar één keer per spel. Iedereen doet gratis mee, maar een fout antwoord is eruit.':'Dit kan maar één keer. Je krijgt 3 vragen over een van jouw nummers: voor 1, 2 en 3 punten.'}</p><div class="row"><button class="btn gold" id="belJa">Ja, speel mijn gouden kaart</button><button class="btn ghost sm" id="belNee">Nog niet</button></div></div></div>`
-    :`<div class="belkaart"><button class="belknop" id="belDruk" aria-label="Speel je gouden kaart">${BELL.replace(' aria-label="heeft gedrukt"',' aria-hidden="true"')}</button><div><b>${fin?'De finale wacht op jou':'Jouw gouden belletje'}</b><p>${fin?'Speel eerst je gouden kaart: druk op het belletje.':'Druk wanneer jij wilt en speel je gouden kaart.'}</p></div></div>`;
+    :`<div class="belkaart"><button class="belknop" id="belDruk" aria-label="Speel je gouden kaart">${BELL.replace(' aria-label="heeft gedrukt"',' aria-hidden="true"')}</button><div><b>Jouw gouden belletje</b><p>${fin?'De finale komt eraan: druk op tijd en speel je gouden kaart.':'Druk wanneer jij wilt en speel je gouden kaart.'}</p></div></div>`;
   if($('belDruk'))$('belDruk').onclick=()=>{ping();belAsk=true;renderBel()};
   if($('belNee'))$('belNee').onclick=()=>{belAsk=false;renderBel()};
   if($('belJa'))$('belJa').onclick=async()=>{$('belJa').disabled=true;try{await rpc('kh_goud_druk',{p_token:tok()});belAsk=false;poll(true)}catch(e){toast(e.message);belAsk=false;BSIG='';renderBel()}}}
@@ -2187,7 +2195,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='24 dec 13:30:18';
+const VERSIE='24 dec 14:02:58';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
