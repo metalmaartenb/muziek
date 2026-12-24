@@ -512,7 +512,7 @@ button.die{cursor:pointer}.dice{display:flex;gap:8px;flex-wrap:wrap}
     <li><b>Fout gelegd of weet de beurt het niet?</b> Dan krijgt de snelste de beurt: noem hardop artiest en titel en leg de kaart in je eigen lijn. Allebei goed? Dan is de kaart voor jou.</li>
     <li><b>Punten (gewone spel).</b> Artiest en titel goed genoemd als je aan de beurt bent = +1 punt, ook als de kaart fout ligt. 1 punt: <b>overslaan</b> en een nieuwe kaart pakken. 1 punt: <b>HITSTER!</b> Ligt de kaart van een ander volgens jou fout, leg je punt op de goede plek in diens lijn; klopt het, dan is de kaart voor jou (het punt is altijd op). 3 punten: <b>een kaart kopen</b>, die meteen goed in je lijn komt.</li>
     <li><b>Winnen.</b> Wie als eerste het aantal kaarten van het doel in de lijn heeft, wint.</li>
-    <li><b>Kerst-editie.</b> Artiest + titel = 1 punt, en alleen dan mag je de kaart leggen: goed gelegd op plek in de familielijst = +1 en houden, jaartal precies goed = +1, jaartal goed (3 jaar speling) = dobbelen. Blauw (1, 6) is een vraag voor wie aan de beurt is, rood (2, 4) een vraag voor iedereen, groen (3, 5) een actie met een ander: 1/4 stemvraag, 2/6 kennisvraag, 3 uitbeelden in 30 seconden, 5 duel. Goed = +1; wie aan de beurt is krijgt er ook een geheime aanwijzing bij. Wie als eerste 8 kaarten goed heeft krijgt 3 bonuspunten, en dan volgt de finale: zet de top 10 op volgorde (juist nummer 1 punt, juiste plek nog 1 punt). De spelleider kan Deze weet ik aan zetten: weet wie aan de beurt is artiest en titel niet, dan krijgt de snelste de beurt (drukken kan tot 30 seconden nadat het nummer begint; drukt niemand op tijd, dan geen punten): artiest en titel goed +1, fout −1; juiste plek +1 en de kaart houden.</li>
+    <li><b>Kerst-editie.</b> Artiest + titel = 1 punt, en alleen dan mag je de kaart leggen en het jaartal raden: goed gelegd op plek in de familielijst = +1 en houden, jaartal precies goed = +1, jaartal goed (3 jaar speling) = dobbelen. Artiest of titel fout? Dan gaat de beurt direct naar de eerste die op Deze weet ik drukte. Blauw (1, 6) is een vraag voor wie aan de beurt is, rood (2, 4) een vraag voor iedereen, groen (3, 5) een actie met een ander: 1/4 stemvraag, 2/6 kennisvraag, 3 uitbeelden in 30 seconden, 5 duel. Goed = +1; wie aan de beurt is krijgt er ook een geheime aanwijzing bij. Wie als eerste 8 kaarten goed heeft krijgt 3 bonuspunten, en dan volgt de finale: zet de top 10 op volgorde (juist nummer 1 punt, juiste plek nog 1 punt). De spelleider kan Deze weet ik aan zetten: weet wie aan de beurt is artiest en titel niet, dan krijgt de snelste de beurt (drukken kan tot 30 seconden nadat het nummer begint; drukt niemand op tijd, dan geen punten): artiest en titel goed +1, fout −1; juiste plek +1 en de kaart houden.</li>
     <li><b>Gouden kaart.</b> Iedere speler heeft op de eigen telefoon een gouden belletje. Druk erop wanneer jij wilt; het kan maar één keer. Ligt er een kaart, dan begint jouw gouden kaart zodra die ronde klaar is. Je krijgt 3 vragen over een van jouw nummers: voor 1, 2 en 3 punten. Een fout antwoord geeft geen punten, maar jij mag altijd door. Anderen doen mee voor één keer 2 punten, maar liggen er bij een fout antwoord uit. Ook Maarten heeft een gouden belletje: aan zijn kaart doet iedereen gratis mee, maar fout is eruit. De finale begint pas als iedereen de gouden kaart heeft gespeeld.</li>
   </ol>
   <p class="mut" style="font-size:13px">Tip: zet het geluid van je telefoon aan; je hoort een pling als je aan de beurt bent.</p>
@@ -1126,9 +1126,9 @@ function uitslagTekst(s){const u=s.uitslag;if(!u)return '';if(u.herstel)return `
   if(!s.kerst&&u.hitster_win)return `${esc(u.beurt)} ${u.weetniet?'wist het niet':u.gelegd?'legde hem fout':'legde hem niet'}. HITSTER! ${esc(u.hitster_win)} had de goede plek: de kaart is voor ${esc(u.hitster_win)}.`+muntTekst({...u,hitster:(u.hitster||[]).filter(x=>x.eenheid!==u.hitster_win)});
   return uitslagGewoon(s,u)+(s.kerst?'':muntTekst(u))}
 function uitslagGewoon(s,u){
-  if(s.kerst){const st=s.stap||{};let t=`${esc(u.beurt)} legde hem ${u.goed?'goed (+1)':'fout'}`+(u.titel!==undefined?`; artiest en titel ${u.titel?'goed (+1)':'niet geweten'}`:'')+'.';
+  if(s.kerst){const st=s.stap||{};let t=u.titel===false?`${esc(u.beurt)} wist artiest en titel niet.`:`${esc(u.beurt)} legde hem ${u.goed?'goed (+1)':'fout'}`+(u.titel!==undefined?'; artiest en titel goed (+1)':'')+'.';
     if(u.stelen)t+=` ${esc(u.snelste)} was het snelst en had artiest en titel ${u.titel_ok?'goed (+1)':'fout (−1)'}${u.winnaar&&u.winnaar===u.steler?'; de kaart lag goed (+1) en is voor '+esc(u.steler):u.stel_gelegd&&!u.goed?' en legde hem fout':''}.`;
-    if(st.nr===s.nr&&st.jaar!==undefined)t+=` Jaartal ${u.precies?'precies goed (+1): dobbelen!':st.jaar?'goed: dobbelen!':'fout'}.`;return t}
+    if(st.nr===s.nr&&st.jaar!==undefined&&u.titel!==false)t+=` Jaartal ${u.precies?'precies goed (+1): dobbelen!':st.jaar?'goed: dobbelen!':'fout'}.`;return t}
   if(u.goed)return `${esc(u.beurt)} legde hem goed.`;
   const eerst=u.weetniet?esc(u.beurt)+' wist het niet':u.gelegd?esc(u.beurt)+' legde hem fout':esc(u.beurt)+' legde hem niet';
   if(!u.snelste)return `${eerst} en niemand drukte op Deze weet ik. De kaart vervalt.`;
@@ -1192,7 +1192,7 @@ function lijnTeken(){
     st=`<div class="stage">`+kop('RONDE '+s.nr,mine?(wij?'Jullie zijn aan de beurt':'Jij bent aan de beurt'):esc(s.beurt)+' '+(wij?'zijn':'is')+' aan de beurt',s.speelt);
     if(mine){
       if(!s.beheer)st+=`<div id="lSlot" style="margin-top:12px"></div>${!s.speelt?`<p class="hl">Druk op de plaat: de klok start zodra het nummer speelt. <button class="lnk" id="lKlok">Speelt het al via Spotify? Start de klok</button></p>`:''}`;
-      st+=`<p class="hl">${s.gelegd?`Gelegd${s.gelegd.door!==me?' door '+esc(s.gelegd.door):''}. Wisselen mag tot het omdraaien.`:'Luister en tik op een + waar de kaart in '+(wij?'jullie':'je')+' lijn hoort'+(plek?`: links is #${SONGS.length}, rechts is #1.`:'.')}${s.kerst?' Zeg hardop <b>artiest, titel en het jaartal</b>: artiest + titel goed = 1 punt, en pas dan mag je de kaart leggen (juiste plek = +1 en houden). Jaartal goed (3 jaar speling) = dobbelen, precies goed = ook +1.':''}${s.beheer?' De spelleider draait om.':''}</p>`;
+      st+=`<p class="hl">${s.gelegd?`Gelegd${s.gelegd.door!==me?' door '+esc(s.gelegd.door):''}. Wisselen mag tot het omdraaien.`:'Luister en tik op een + waar de kaart in '+(wij?'jullie':'je')+' lijn hoort'+(plek?`: links is #${SONGS.length}, rechts is #1.`:'.')}${s.kerst?' Zeg eerst hardop <b>artiest en titel</b>: goed = 1 punt. Pas dan mag je de kaart leggen (juiste plek = +1 en houden) en het <b>jaartal</b> raden: 3 jaar speling = dobbelen, precies goed = ook +1.':''}${s.beheer?' De spelleider draait om.':''}</p>`;
       if(!s.kerst)st+=`<p class="hl">Noem hardop <b>artiest en titel</b>: goed = +1 punt (hooguit 5). ${muntHTML(s.munten_ik)}</p>${(s.hitster||[]).length?`<p class="hl"><b>HITSTER!</b> ${s.hitster.map(x=>esc(x.eenheid)).join(', ')} ${s.hitster.length===1?'denkt':'denken'} dat het ergens anders hoort.</p>`:''}`;
       if(!s.beheer)st+=`<div class="row" style="margin-top:12px"><button class="btn gold" id="lFlip"${s.gelegd?'':' disabled'}>Omdraaien</button><button class="btn ghost" id="lDunno">Weet ik niet</button></div>`;
       if(!s.kerst)st+=`<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="lSkip"${(s.munten_ik||0)<1?' disabled':''}>Overslaan voor 1 punt</button></div>`;
@@ -1646,7 +1646,7 @@ async function kerstZijde(z){if(kerstBusy)return;kerstBusy=true;
   }catch(e){toast(e.message)}finally{kerstBusy=false}}
 async function kerstStelenKlaar(){try{const r=await rpc('kh_kerst_omdraaien',{p_token:tok(),p_titel:null,p_jaar:null});stopAudio();
   toast(r?`${r.snelste}: ${r.titel_ok?'+1':'−1'}${r.winnaar&&r.winnaar===r.steler?', goed gelegd +1 en de kaart':''}`:'Klaar');poll(true)}catch(e){toast(e.message)}}
-async function kerstOmdraaien(){const s=S2,y=SONGS[SP.song][2],jg=KJ.jaar!==''&&Math.abs(+KJ.jaar-y)<=3,jp=KJ.jaar!==''&&+KJ.jaar===y,nr=s.nr;
+async function kerstOmdraaien(){const s=S2,y=SONGS[SP.song][2],mag=KJ.titel===true&&KJ.jaar!=='',jg=mag&&Math.abs(+KJ.jaar-y)<=3,jp=mag&&+KJ.jaar===y,nr=s.nr;
   try{const r=await rpc('kh_kerst_omdraaien',{p_token:tok(),p_titel:!!KJ.titel,p_jaar:jg});
     if(jp){try{if(await rpc('kh_admin_jaar_precies',{p_token:tok(),p_nr:nr}))r.punten++}catch(e){toast('Het punt voor het jaartal lukte niet: '+e.message)}}
     if(r.winnaar===undefined&&r.snelste){toast(`${s.beurt}: ${r.punten} punt${r.punten===1?'':'en'}. ${r.snelste} krijgt de beurt`);KJ={nr:null,titel:null,jaar:''};poll(true);return}
@@ -1656,13 +1656,16 @@ function kerstLiveHTML(s){const y=SONGS[SP.song][2];if(KJ.nr!==s.nr)KJ={nr:s.nr,
   return `<div class="speed"><p style="margin:0 0 8px;font-weight:800;color:var(--goldl)">Beoordeel ${esc(s.beurt)}</p>
     <p style="margin:0 0 6px;font-size:14px">Artiest én titel goed? <small class="mut">(+1; pas dan mag de kaart gelegd worden)</small></p>
     <div class="row"><button class="btn ${KJ.titel===true?'gold':'ghost'} sm" id="kTiG">Goed</button><button class="btn ${KJ.titel===false?'gold':'ghost'} sm" id="kTiF">Fout</button></div>
-    <p style="margin:12px 0 6px;font-size:14px">Genoemd jaartal <small class="mut">(3 jaar ernaast mag = dobbelen; precies goed = ook +1)</small></p>
+    ${KJ.titel===true?`<p style="margin:12px 0 6px;font-size:14px">Genoemd jaartal <small class="mut">(3 jaar ernaast mag = dobbelen; precies goed = ook +1)</small></p>
     <div class="row"><input id="kJaar" type="number" inputmode="numeric" placeholder="jaar" value="${esc(KJ.jaar)}" style="width:110px">
-      <span id="kJv" style="font-weight:800">${jaarOordeel(KJ.jaar,y)}</span></div>
-    <p style="margin:12px 0 0;font-size:14px">${s.gelegd?`${esc(s.gelegd.door)} heeft gelegd; de app controleert de plek (+1).`:KJ.titel===true?`${esc(s.beurt)} legt de kaart nog…`:KJ.titel===false?'Fout: de kaart wordt niet gelegd.':`Eerst artiest en titel keuren; daarna legt ${esc(s.beurt)} de kaart.`}</p></div>
+      <span id="kJv" style="font-weight:800">${jaarOordeel(KJ.jaar,y)}</span></div>`:''}
+    <p style="margin:12px 0 0;font-size:14px">${s.gelegd?`${esc(s.gelegd.door)} heeft gelegd; de app controleert de plek (+1).`:KJ.titel===true?`${esc(s.beurt)} legt de kaart nog…`:KJ.titel===false?(s.kerst_weet&&!te30()?`<b>Fout.</b> Zodra iemand op Deze weet ik drukt, gaat de beurt direct naar die speler. Drukt niemand? Draai dan om.`:'<b>Fout.</b> Niemand heeft op tijd gedrukt: draai de kaart om.'):`Eerst artiest en titel keuren; daarna legt ${esc(s.beurt)} de kaart.`}</p></div>
     ${s.kerst_weet?`<div class="speed"><p style="margin:0 0 8px;font-size:13px;font-weight:800;color:var(--goldl)">Wie wist het, op snelheid</p>${(s.weet||[]).length?`<ol>${s.weet.map((w,i)=>`<li><span>${i+1} · ${esc(w.naam)}</span><span>${sNum(w.ms)}</span></li>`).join('')}</ol><p style="margin:8px 0 0;font-size:12px;color:var(--mut)">Weet ${esc(s.beurt)} artiest en titel niet, dan krijgt ${esc(s.weet[0].naam)} de beurt.</p>`:'<p class="mut" style="margin:0;font-size:14px">Nog niemand drukte op Deze weet ik.</p>'}</div>`:''}
     <div class="row" style="margin-top:12px"><button class="btn gold" id="kFlip"${KJ.titel==null?' disabled':''}>Omdraaien</button></div>`}
-function kerstLiveWire(){const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+/* artiest of titel fout: de beurt gaat direct naar de eerste die op Deze weet ik drukte (Maarten, 24 dec 2026) */
+async function foutDoor(){const s=S2;if(!s||!isAdmin()||curView!=='vBeheer'||!s.kerst||!s.kerst_weet||s.fase!=='plaatsen'||KJ.nr!==s.nr||KJ.titel!==false||!SP||SP.song==null||foutDoor.nr===s.nr)return;
+  if(!(s.weet||[]).some(w=>w.eenheid&&w.eenheid!==s.beurt))return;foutDoor.nr=s.nr;await kerstOmdraaien();setTimeout(()=>{if(S2&&S2.fase==='plaatsen')foutDoor.nr=null},4000)}
+function kerstLiveWire(){setTimeout(foutDoor,0);const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   const oordeel=async ok=>{KJ.titel=ok;renderBeheerCard();try{await rpc('kh_titel',{p_token:tok(),p_nr:S2.nr,p_ok:ok});poll(true)}catch(e){toast(e.message)}};
   on('kTiG',()=>oordeel(true));on('kTiF',()=>oordeel(false));on('kFlip',kerstOmdraaien);
   const j=$('kJaar');if(j)j.oninput=()=>{KJ.jaar=j.value;$('kJv').innerHTML=jaarOordeel(j.value,SONGS[SP.song][2])}}
@@ -2160,7 +2163,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='24 dec 12:26:00';
+const VERSIE='24 dec 12:39:00';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
