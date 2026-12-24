@@ -461,7 +461,7 @@ button.die{cursor:pointer}.dice{display:flex;gap:8px;flex-wrap:wrap}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.gchips span{padding:4px 12px;border-radius:999px;background:#f3e3c4;color:#5e0716;font-weight:800;font-size:14px}.gchips .in{background:#e9b949;color:#4a0610}.gchips .ok{background:#1f7a4a;color:#fff}.gchips .uit{opacity:.55;text-decoration:line-through}
 .goudtv{max-width:1060px;margin:18px auto 0}.goudtv .gk{font-size:22px;padding:14px 28px}.goudtv .gi{padding:26px 32px 30px;text-align:center}.goudtv h2{font-size:clamp(30px,4vw,52px)}.goudtv .gl{font-size:22px}
 .goudtv .gchips{justify-content:center;margin-top:20px}.goudtv .gchips span{font-size:22px;padding:6px 18px}.goudtv .gres{font-size:clamp(24px,3vw,38px);font-family:var(--df);margin-top:18px}
-.gmedia{margin-top:16px}.gmedia video{display:block;width:100%;max-height:52vh;border-radius:16px;background:#000}.gmedia .btn{margin-top:4px}.goudtv.goed .gmedia video{max-height:26vh}
+.gmedia{margin-top:16px}.gmedia video{display:block;width:100%;max-height:52vh;border-radius:16px;background:#000}.gmedia .btn{margin-top:4px}.goudtv.lang .gmedia video{max-height:min(52vh,calc(100vh - 465px))}.goudtv.goed .gmedia video{max-height:26vh}
 #bGoud .pts .btn{color:var(--goldl)}#bGoud .pts .btn.gold{color:#4a0610;background:var(--gold)}
 @media(max-width:600px){.goud .gk{font-size:14px;padding:10px 14px}.goud .gk span{white-space:nowrap}}
 .weetfab{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;max-width:520px;margin:0 auto;width:auto}
@@ -540,7 +540,7 @@ const saveSess=()=>{sess?sStore().set(SKEY(),JSON.stringify(sess)):sStore().del(
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* testmodus: verzonnen gouden vragen (de echte staan alleen in de database) */
 const GTEST=Object.fromEntries(['Brenda','Joost','Daniel','Lars','Aysim','Rosie'].map(n=>[n,{song:Math.max(0,BY.findIndex(b=>b.includes(n))),v:[1,2,3].map(i=>[`Testvraag ${i} voor ${n}: het goede antwoord is "test"`,'test'])}]));
-GTEST.Maarten={song:-1,gratis:true,v:[1,2,3].map(i=>[`Testvraag ${i} van Maarten: het goede antwoord is "test"`,'test'])};
+GTEST.Maarten={song:-1,gratis:true,b:['Bonusvraag van Maarten: het goede antwoord is "test"','test'],v:[1,2,3].map(i=>[`Testvraag ${i} van Maarten: het goede antwoord is "test"`,'test'])};
 const MOCK={
   db(){try{return JSON.parse(ls.get('kh-test-db')||'null')||{nr:0,vraag:null,open:false,rondes:[],antw:{},notities:{}}}catch(e){return {nr:0,vraag:null,open:false,rondes:[],antw:{},notities:{}}}},
   put(d){const g=d.g2||{},st=(g.stap||{}).stap||'klaar',bb=d.gbel||{};
@@ -558,9 +558,10 @@ const MOCK={
     Object.assign(g,{nr:0,song:null,fase:'wacht',beurt:null,volgende:null,gestart:null,speelt:false,uitslag:null,actief:true,gespeeld:[],steler:null,stelnaam:null,stel_gap:null,titel_ok:null,winnaar:null})},
   munten(d,eh){return 2+((d.munt||[]).filter(x=>x.eh===eh).reduce((a,x)=>a+x.delta,0))},
   saldo(d,u){let p=0;(d.kpunt||[]).forEach(x=>{if(x.eh===u)p+=x.p});Object.values(d.antw).forEach(r=>Object.entries(r).forEach(([m,x])=>{if(this.unit(d,m)===u)p+=x.punten||0}));return p},
+  goudV(g){const x=GTEST[g.voor];return x.v[g.i-1]||x.b},
   goudBegin(d,w){const x=GTEST[w],gr=!!x.gratis;return {voor:w,eh:gr?'':this.unit(d,w),song:x.song,gratis:gr,fase:'meedoen',i:0,mee:gr?this.units(d).filter(u=>u!==w):[],uit:[]}},
   goudMag(d,w){return GTEST[w].gratis?this.units(d).length>0:this.units(d).includes(this.unit(d,w))},
-  goudInfo(d,eh){const g=this.g2(d).goud;if(!g)return null;const an=((d.gantw||{})[g.voor]||{})[g.i]||{},v=g.i?GTEST[g.voor].v[g.i-1]:null;const r={...g,n:GTEST[g.voor].v.length,saldo:eh?this.saldo(d,eh):null};
+  goudInfo(d,eh){const g=this.g2(d).goud;if(!g)return null;const an=((d.gantw||{})[g.voor]||{})[g.i]||{},v=g.i?this.goudV(g):null;const r={...g,n:GTEST[g.voor].v.length,bonus:!!GTEST[g.voor].b,saldo:eh?this.saldo(d,eh):null};
     if(v)Object.assign(r,{vraag:v[0],media:null,binnen:Object.keys(an),mijn:(an[eh]||{}).tekst||null});if(g.fase==='goed')Object.assign(r,{antwoord:v[1],uitslag:Object.entries(an).map(([wie,x])=>({wie,tekst:x.tekst,goed:!!x.goed}))});return r},
   key(g,song,jaar){if(g.modus==='plek'){const p=(g.plekken||{})[song];if(p==null)throw new Error('Plek van dit nummer onbekend: zet eerst de uitslag vast');return {sleutel:-p,label:'#'+p}}return {sleutel:jaar,label:String(jaar)}},
   sorted(l){return l.slice().sort((x,y)=>x.sleutel-y.sleutel||x.nr-y.nr||x.song-y.song)},
@@ -641,10 +642,10 @@ const MOCK={
         const x=d.gantw[g.voor];(x[g.i]=x[g.i]||{})[u]={tekst:a.p_tekst,goed:a.p_tekst.trim().toLowerCase()==='test'?true:null};this.put(d);return true}
       case 'kh_admin_goud_keur':{needA();const g=this.g2(d).goud,x=((d.gantw[g.voor]||{})[g.i]||{})[a.p_eenheid];if(x)x.goed=a.p_goed;this.put(d);return null}
       case 'kh_admin_goud_stap':{needA();const G=this.g2(d),g=G.goud;if(!g)return null;const nr=a.p_naar;d.kpunt=d.kpunt||[];
-        if(nr==='vraag'&&g.i<GTEST[g.voor].v.length&&g.fase!=='vraag'){g.i++;g.fase='vraag'}
-        else if(nr==='goed'&&g.fase==='vraag'){const an=(d.gantw[g.voor]||{})[g.i]||{};Object.entries(an).forEach(([u,x])=>{if(x.goed)d.kpunt.push({eh:u,p:g.i,r:'gouden vraag '+g.i})});g.uit=g.mee.filter(m=>g.uit.includes(m)||!(an[m]&&an[m].goed));g.fase='goed'}
+        if(nr==='vraag'&&(g.i<GTEST[g.voor].v.length||g.i===GTEST[g.voor].v.length&&GTEST[g.voor].b&&g.mee.some(m=>!g.uit.includes(m)))&&g.fase!=='vraag'){g.i++;g.fase='vraag'}
+        else if(nr==='goed'&&g.fase==='vraag'){const an=(d.gantw[g.voor]||{})[g.i]||{};Object.entries(an).forEach(([u,x])=>{if(x.goed)d.kpunt.push({eh:u,p:g.i>GTEST[g.voor].v.length?1:g.i,r:'gouden vraag '+g.i})});g.uit=g.mee.filter(m=>g.uit.includes(m)||!(an[m]&&an[m].goed));g.fase='goed'}
         else if(nr==='klaar'){d.gbel[g.voor].klaar=true;G.goud=null}else if(nr==='stop'&&g.fase==='meedoen'){if(!g.gratis)g.mee.forEach(m=>d.kpunt.push({eh:m,p:2,r:'inzet terug'}));d.gbel[g.voor].wacht=false;G.goud=null}this.put(d);return null}
-      case 'kh_admin_goud':{needA();const g=this.g2(d).goud;if(!g||!g.i)return null;return {antwoord:GTEST[g.voor].v[g.i-1][1],antw:Object.entries((d.gantw[g.voor]||{})[g.i]||{}).map(([wie,x])=>({wie,...x}))}}
+      case 'kh_admin_goud':{needA();const g=this.g2(d).goud;if(!g||!g.i)return null;return {antwoord:this.goudV(g)[1],antw:Object.entries((d.gantw[g.voor]||{})[g.i]||{}).map(([wie,x])=>({wie,...x}))}}
       case 'kh_hier':{need();d.hier=d.hier||{};if(!this.mag(d,n))delete d.hier[n];else d.hier[n]=Date.now();this.put(d);return null}
       case 'kh_admin_herleg':{need();const g=this.g2(d);if(!(adm||!g.beheer))throw new Error('Geen toegang');if(g.nr>0)return 0;let c=0;
         Object.values(d.rij).forEach(r=>r.forEach(x=>{Object.assign(x,this.key(g,x.song,(a.p_jaren||{})[x.song]));c++}));this.put(d);return c}
@@ -1859,7 +1860,9 @@ function goudCheck(){const nu=goudL().filter(x=>x.bel).map(x=>x.naam);if(GBEL){c
     if(nw.length&&(curView!=='vSpeel'||goudL().some(x=>nw.includes(x.naam)&&x.eh===S2.ik))){goudKlank();toast('Het gouden belletje gaat voor '+nw.join(' en ')+'!');try{curView==='vSpeel'&&navigator.vibrate&&navigator.vibrate([120,60,120,60,240])}catch(e){}}}GBEL=nu;
   const g=S2.goud;if(g&&g.fase==='meedoen'&&goudCheck.v!==g.voor){if(A.playing)stopAudio();if(curView==='vBeheer'&&goudCheck.v!==undefined)vakZet('pGoud',false)}goudCheck.v=g?g.voor:null}
 const goudPt=i=>i+' punt'+(i===1?'':'en');
-function goudKop(g){return `<div class="gk"><span>★ Gouden kaart van ${esc(g.voor)}</span><span>${g.i?`${g.i}/${goudN(g)} · ${goudPt(g.i)}`:Array.from({length:goudN(g)},(_,k)=>k+1).join(' · ')+(goudN(g)===1?' punt':' punten')}</span></div>`}
+/* na de laatste vraag kan een bonusvraag volgen: die telt voor 1 punt */
+const goudBonus=g=>g.i>goudN(g), goudW=g=>goudBonus(g)?1:g.i;
+function goudKop(g){return `<div class="gk"><span>★ Gouden kaart van ${esc(g.voor)}</span><span>${g.i?(goudBonus(g)?'Bonus · 1 punt':`${g.i}/${goudN(g)} · ${goudPt(g.i)}`):Array.from({length:goudN(g)},(_,k)=>k+1).join(' · ')+(goudN(g)===1?' punt':' punten')}</span></div>`}
 const goudN=g=>g.n||3, goudVragen=g=>goudN(g)===1?'1 vraag voor 1 punt':`${goudN(g)} vragen voor ${goudN(g)===2?'1 en 2':'1, 2 en 3'} punten`;
 const goudLied=g=>{const x=SONGS[g.song];if(!x)return `Een persoonlijke vraag van <b>${esc(g.voor)}</b>`;return `Over <b>${esc(x[1])}</b> van ${esc(x[0])}`};
 /* telefoon: het eigen gouden belletje */
@@ -1889,7 +1892,7 @@ function renderGoudSpeler(){const g=S2.goud,b=$('goudBox'),aan=!!g&&!!S2.ik;['pt
     if(g.fase==='vraag')h+=doe?`<input id="gIn" maxlength="200" placeholder="Jouw antwoord" value="${esc(typ??g.mijn??'')}" autocomplete="off"><button class="btn gold" id="gStuur" style="width:100%;margin-top:10px">${g.mijn?'Wijzig antwoord':'Verstuur'}</button>${g.mijn?`<div class="gres nt">Ingestuurd: ${esc(g.mijn)}</div>`:''}`
       :`<div class="gres nt">${mee?'Jij ligt eruit. Kijk mee op de tv.':'Jij doet niet mee met deze gouden kaart.'}</div>`;
     else{const u=(g.uitslag||[]).find(x=>x.wie===ik);h+=`<div class="gres nt">Antwoord: ${esc(g.antwoord)}</div>`;
-      if(u||doe||eig)h+=u&&u.goed?`<div class="gres ok">Goed! +${goudPt(g.i)}</div>`:eig?`<div class="gres no">Helaas, geen punten.${g.i<goudN(g)?' Jij mag door naar de volgende vraag.':''}</div>`:`<div class="gres no">Fout: je ligt eruit.</div>`;
+      if(u||doe||eig)h+=u&&u.goed?`<div class="gres ok">Goed! +${goudPt(goudW(g))}</div>`:eig?`<div class="gres no">Helaas, geen punten.${g.i<goudN(g)?' Jij mag door naar de volgende vraag.':''}</div>`:`<div class="gres no">Fout: je ligt eruit.</div>`;
       else if(mee)h+=(g.uitslag||[]).some(x=>x.wie===ik)||g.i===1?'<div class="gres no">Fout: je ligt eruit.</div>':'<div class="gres nt">Jij lag er al uit.</div>'}}
   b.innerHTML=`<div class="goud">${goudKop(g)}<div class="gi">${h}</div></div>`;
   if(nieuw){window.scrollTo(0,0);if(eig&&g.fase==='meedoen')goudKlank();else if(doe&&g.fase==='vraag')ping()}
@@ -1902,7 +1905,7 @@ function renderGoudSpeler(){const g=S2.goud,b=$('goudBox'),aan=!!g&&!!S2.ik;['pt
 async function goudStap(naar){try{await rpc('kh_admin_goud_stap',{p_token:tok(),p_naar:naar});if(naar!=='vraag')goudStil();poll(true)}catch(e){toast(e.message)}}
 function renderGoudBeheer(){const L=goudL(),g=S2.goud,p=$('pGoud');p.classList.toggle('hide',!S2.kerst||(!L.length&&!g));if(p.classList.contains('hide'))return;
   const an=(GA&&GA.antw)||[],vast=['plaatsen','stelen'].includes(S2.fase);
-  const sig=JSON.stringify([L,g&&[g.voor,g.fase,g.i,g.mee,g.uit,g.n],an,GA&&GA.antwoord,vast,GBON]);if(sig===GBH)return;GBH=sig;let h='';
+  const sig=JSON.stringify([L,g&&[g.voor,g.fase,g.i,g.mee,g.uit,g.n,g.bonus],an,GA&&GA.antwoord,vast,GBON]);if(sig===GBH)return;GBH=sig;let h='';
   if(!g){const w=goudWacht();GBON={};try{sessionStorage.removeItem('kh-bonus')}catch(e){}
     h=(w.length?`<div class="speed" style="margin-top:0"><p style="margin:0;font-weight:800;color:var(--goldl)">Het gouden belletje klinkt voor ${w.map(x=>esc(x.naam)).join(' en ')}</p><p style="margin:6px 0 0;font-size:14px">De gouden kaart begint vanzelf zodra deze ronde klaar is.</p></div>`:'')
       +`<div class="alist">${L.map(x=>`<div class="arow"><span class="n">${esc(x.naam)}</span><span class="v mut" style="font-size:14px">${x.klaar?'★ gespeeld':x.bel?'<b style="color:var(--goldl)">🔔 belletje klinkt</b>':'nog niet gedrukt'}</span>${x.klaar?'':`<button class="btn ${x.bel?'gold':'ghost'} sm" data-gs="${esc(x.naam)}"${vast?' disabled':''}>Start</button>`}</div>`).join('')}</div>
@@ -1912,14 +1915,14 @@ function renderGoudBeheer(){const L=goudL(),g=S2.goud,p=$('pGoud');p.classList.t
     if(g.fase==='meedoen')h+=`<p style="margin:8px 0;font-size:14px">${g.gratis?'Iedereen doet gratis mee. Een fout antwoord is eruit.':'Wie doet er mee? Dat kiezen de anderen op hun telefoon (−2 punten).'}</p><p style="margin:0 0 10px"><b>Doen mee:</b> ${g.mee.map(esc).join(', ')||'nog niemand'}</p>
       <div class="row"><button class="btn gold" id="gNaar">Stel vraag 1 (1 punt)</button><button class="btn ghost sm" id="gStop">Afbreken</button></div>`;
     else{const film=g.media;
-      h+=`<p style="margin:10px 0 4px;font-size:13px;font-weight:800;color:var(--mut)">Vraag ${g.i} van ${n} · ${goudPt(g.i)}</p><p style="margin:0 0 6px;font-size:17px;font-weight:800">${esc(g.vraag)}</p>${GA?`<p style="margin:0 0 8px">Goed is: <b style="color:var(--ok)">${esc(GA.antwoord)}</b></p>${GA.info?`<p style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(246,217,139,.14);font-size:14px;line-height:1.4"><b style="color:var(--goldl)">Alleen voor jou:</b> ${esc(GA.info)}</p>`:''}`:''}
+      h+=`<p style="margin:10px 0 4px;font-size:13px;font-weight:800;color:var(--mut)">${goudBonus(g)?'Bonusvraag · 1 punt':`Vraag ${g.i} van ${n} · ${goudPt(g.i)}`}</p><p style="margin:0 0 6px;font-size:17px;font-weight:800">${esc(g.vraag)}</p>${GA?`<p style="margin:0 0 8px">Goed is: <b style="color:var(--ok)">${esc(GA.antwoord)}</b></p>${GA.info?`<p style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(246,217,139,.14);font-size:14px;line-height:1.4"><b style="color:var(--goldl)">Alleen voor jou:</b> ${esc(GA.info)}</p>`:''}`:''}
       ${film?`<div class="gmedia" id="gbMedia"><button class="btn ghost sm" id="gbPlay">${film.soort==='film'?'Filmpje':'Muziek'} op dit apparaat afspelen</button><p class="mut" style="font-size:13px;margin:4px 0 0">Op de tv start het vanzelf.</p></div>`:''}
       <div class="alist">${doet.map(w=>{const x=an.find(y=>y.wie===w);return `<div class="arow"><span class="n">${esc(w)}${w===g.eh?' ★':''}</span><span class="v">${x?esc(x.tekst):'<span class="mut">nog geen antwoord</span>'}</span>${x&&g.fase==='vraag'?`<span class="pts" style="gap:6px"><button class="btn ${x.goed===true?'gold':'ghost'} sm" style="width:auto;border-radius:999px" data-gk="${esc(w)}" data-g="1">Goed</button><button class="btn ${x.goed===false?'gold':'ghost'} sm" style="width:auto;border-radius:999px" data-gk="${esc(w)}" data-g="0">Fout</button></span>`:x&&g.fase==='goed'?(x.goed?'<b style="color:var(--ok)">goed</b>':'<b style="color:var(--bad)">fout</b>'):''}</div>`}).join('')}</div>
       ${film&&film.bonus?`<div class="speed" style="margin:12px 0 0"><p style="margin:0 0 8px"><b style="color:var(--goldl)">Bonuspunt voor wie dit weet:</b> ${esc(film.bonus)}</p><div class="row" style="flex-wrap:wrap">${doet.map(w=>{const x=GBON[g.voor+g.i+w];return `<button class="btn ${x?'gold':'ghost'} sm" style="width:auto;border-radius:999px" data-gb="${esc(w)}">${esc(w)} ${x?'✓ +1':'+1'}</button>`}).join('')}</div></div>`:''}
       ${g.uit.length?`<p class="mut" style="font-size:13px;margin:8px 0 0">Eruit: ${g.uit.map(esc).join(', ')}</p>`:''}`;
       if(g.fase==='vraag'){const open=an.filter(x=>x.goed==null&&doet.includes(x.wie)).length,mis=doet.filter(w=>!an.some(x=>x.wie===w));
         h+=`<button class="btn gold" id="gGoed" style="margin-top:12px"${open?' disabled':''}>Toon het antwoord</button><p class="mut" style="font-size:13px;margin:6px 0 0">${open?'Beoordeel eerst alle antwoorden.':mis.length?'Nog geen antwoord van '+mis.map(esc).join(', ')+': dat telt als fout.':'Iedereen heeft geantwoord.'}</p>`}
-      else h+=`<div class="row" style="margin-top:12px">${g.i<n&&!leeg?`<button class="btn gold" id="gNaar">Stel vraag ${g.i+1} (${goudPt(g.i+1)})</button><button class="btn ghost sm" id="gKlaar">Nu stoppen</button>`:`${leeg&&g.i<n?'<p class="mut" style="margin:0 0 8px;width:100%">Iedereen ligt eruit.</p>':''}<button class="btn gold" id="gKlaar">Klaar, verder met het spel</button>`}</div>`}}
+      else h+=`<div class="row" style="margin-top:12px">${g.i<n&&!leeg?`<button class="btn gold" id="gNaar">Stel vraag ${g.i+1} (${goudPt(g.i+1)})</button><button class="btn ghost sm" id="gKlaar">Nu stoppen</button>`:g.i===n&&g.bonus&&!leeg?`<button class="btn gold" id="gNaar">Stel de bonusvraag (1 punt)</button><button class="btn ghost sm" id="gKlaar">Nu stoppen</button>`:`${leeg&&(g.i<n||g.i===n&&g.bonus)?'<p class="mut" style="margin:0 0 8px;width:100%">Iedereen ligt eruit.</p>':''}<button class="btn gold" id="gKlaar">Klaar, verder met het spel</button>`}</div>`}}
   const b=$('bGoud');goudStil(b);b.innerHTML=h;const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   b.querySelectorAll('[data-gs]').forEach(e=>e.onclick=async()=>{e.disabled=true;try{stopAudio();await rpc('kh_admin_goud_start',{p_token:tok(),p_naam:e.dataset.gs});poll(true)}catch(x){toast(x.message);e.disabled=false}});
   b.querySelectorAll('[data-gk]').forEach(e=>e.onclick=async()=>{const x=an.find(y=>y.wie===e.dataset.gk);if(x)x.goed=e.dataset.g==='1';renderGoudBeheer();try{await rpc('kh_admin_goud_keur',{p_token:tok(),p_eenheid:e.dataset.gk,p_goed:e.dataset.g==='1'})}catch(er){toast(er.message)}});
@@ -1954,15 +1957,16 @@ async function goudMedia(el,m){if(!el||!m)return;goudStil.aan=true;
 /* tv */
 function renderGoudTv(){const g=S2.goud;if(!g){if(GTV){GTV='';goudStil()}return false}
   if($('bordQr'))$('bordQr').classList.add('hide');
+  (g.klaar||[]).forEach(m=>{if(!GF[m.bestand])goudFilm(m).catch(()=>{})});   // filmpjes vast laden, dan starten ze meteen
   const k=[g.voor,g.fase==='goed'?'vraag':g.fase,g.i].join('|');   // zelfde vraag: het filmpje of nummer blijft staan
   if(GTV!==k){GTV=k;goudStil();
-    $('bordBox').innerHTML=`<div class="goud goudtv">${goudKop(g)}<div class="gi"><p class="gl">${goudLied(g)}</p><h2${g.i&&(g.vraag.length>100||g.media)?' style="font-size:clamp(24px,2.9vw,42px)"':''}>${g.i?esc(g.vraag):g.gratis?'Iedereen doet mee!':'Wie doet er mee?'}</h2>${g.i?'':`<p class="gl" style="margin-top:14px">${g.gratis?`${goudVragen(g)}. Meedoen is gratis, maar fout is eruit.`:`3 vragen voor 1, 2 en 3 punten. Meedoen kost 2 punten: kies op je telefoon. Fout is eruit, behalve voor ${esc(g.voor)}.`}</p>`}
+    $('bordBox').innerHTML=`<div class="goud goudtv${g.i&&g.vraag.length>120?' lang':''}">${goudKop(g)}<div class="gi"><p class="gl">${goudLied(g)}</p><h2${g.i&&(g.vraag.length>100||g.media)?' style="font-size:clamp(24px,2.9vw,42px)"':''}>${g.i?esc(g.vraag):g.gratis?'Iedereen doet mee!':'Wie doet er mee?'}</h2>${g.i?'':`<p class="gl" style="margin-top:14px">${g.gratis?`${goudVragen(g)}. Meedoen is gratis, maar fout is eruit.`:`3 vragen voor 1, 2 en 3 punten. Meedoen kost 2 punten: kies op je telefoon. Fout is eruit, behalve voor ${esc(g.voor)}.`}</p>`}
       <div id="gtRes"></div><div class="gmedia" id="gtMedia"></div><div class="gchips" id="gtChips"></div></div></div><div class="bboard" id="gtStand"></div>`;
     if(!g.i)goudKlank();if(g.media&&g.fase==='vraag')goudMedia($('gtMedia'),g.media)}
   const bn=g.binnen||[],un=g.uitslag||[];const gt=$('bordBox').querySelector('.goudtv');if(gt)gt.classList.toggle('goed',g.fase==='goed');
   $('gtRes').innerHTML=g.fase==='goed'?`<div class="gres ok">${esc(g.antwoord)}</div>`:'';
   $('gtChips').innerHTML=[g.eh,...g.mee].filter(Boolean).map(w=>{const u=un.find(x=>x.wie===w),weg=g.uit.includes(w);const c=g.fase==='goed'&&u&&u.goed?'ok':weg?'uit':g.fase==='vraag'&&bn.includes(w)?'in':'';
-    return `<span class="${c}">${esc(w)}${w===g.eh?' ★':''}${c==='ok'?' +'+g.i:c==='in'?' ✓':''}</span>`}).join('');
+    return `<span class="${c}">${esc(w)}${w===g.eh?' ★':''}${c==='ok'?' +'+goudW(g):c==='in'?' ✓':''}</span>`}).join('');
   $('gtStand').innerHTML=gewoneStand(S2.stand).map((x,i)=>`<div><span class="r">${i+1}</span>${nmHTML(x.naam)}<span class="p">${x.punten}</span></div>`).join('');
   return true}
 
@@ -2096,7 +2100,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='24 dec 10:29:57';
+const VERSIE='24 dec 11:01:36';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
