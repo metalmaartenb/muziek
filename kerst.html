@@ -76,8 +76,9 @@ nav.tabs a.on{background:var(--gold);color:#4a0610}
 .mystery p{text-align:center;color:#f6d98b;margin:4px 0 0;font-size:14px}
 .fallback{margin-top:10px;font-size:13px;color:#f6d98b;text-align:center}
 .fallback a{color:#fff;font-weight:800}
-#spWrap{position:fixed;left:0;bottom:0;width:300px;height:80px;opacity:.001;pointer-events:none;overflow:hidden;z-index:-1}
-/* in beheer is de Spotify-speler zichtbaar: onzichtbare spelers worden door browsers afgeknepen, en zo zie je of je ingelogd bent */
+#spWrap{position:fixed;left:0;bottom:0;width:300px;height:80px;opacity:.005;pointer-events:none;overflow:hidden;z-index:45}
+/* niet te zien, maar ook niet achter de pagina: dan knijpt de browser hem niet af */
+/* alleen zichtbaar als de spelleider er zelf om vraagt, bij een melding onder de plaat */
 #spWrap.zicht{left:50%;transform:translateX(-50%);bottom:8px;width:min(520px,calc(100vw - 16px));height:80px;opacity:1;pointer-events:auto;z-index:45;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.55);background:#1c0207}
 #spWrap.zicht iframe{width:100%!important;height:80px!important;border-radius:14px}body.metsp{padding-bottom:104px}
 .ans{display:flex;gap:14px;align-items:center;background:var(--snow);color:#2a0a10;border-radius:18px;padding:12px}
@@ -2095,7 +2096,7 @@ function setPlaying(v){A.playing=v;if(v&&S2&&((curView==='vBeheer'&&SP&&SP.song=
 function setSrc(t){A.src=t;$('srcTxt').textContent=t}
 function stopAudio(){A.wilS=null;try{A.ctl&&A.mode==='sp'&&A.ctl.pause()}catch(e){}try{A.audio&&A.audio.pause()}catch(e){}setPlaying(false);A.pos=0;A.dur=0;A.loaded=null;setSrc('');updProg()}
 function renderFallback(){const f=$('fallback');if(cardId===null)return;
-  if(A.fragment===cardId&&!IN_CLAUDE){f.innerHTML=`<b>Spotify speelt hier niet het hele nummer.</b> Dat gebeurt als deze browser niet bij Spotify Premium is ingelogd. <a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Log in bij Spotify</a> en ververs daarna deze pagina, of <a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">open het nummer in de Spotify-app</a>.`;return}
+  if(A.fragment===cardId&&!IN_CLAUDE){f.innerHTML=`<b>Spotify speelt hier niet het hele nummer.</b> Dat gebeurt als deze browser niet bij Spotify Premium is ingelogd. <a href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Log in bij Spotify</a> en ververs daarna deze pagina, of <a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">open het nummer in de Spotify-app</a>. <button class="lnk" id="spToon">${A.toonSp?'Verberg':'Toon'} de Spotify-speler</button>`;$('spToon').onclick=()=>{A.toonSp=!A.toonSp;spZicht();renderFallback()};return}
   f.innerHTML=(IN_CLAUDE||A.failed===cardId)?`Speelt er niets? ${IN_CLAUDE?'In Claude kan de speler niet laden. ':''}<a href="https://open.spotify.com/track/${SONGS[cardId][3]}" target="_blank" rel="noopener">Open in Spotify</a> (laat iemand anders het scherm vasthouden).`:''}
 $('playBtn').onclick=async()=>{
   if(cardId===null)return;
@@ -2122,9 +2123,9 @@ function spCtl(uri){if(ctlP)return ctlP;return ctlP=(async()=>{const api=A.api||
       setTimeout(()=>klaar(ctl),2500)});
     setTimeout(()=>klaar(A.ctl||null),8000)})})()}
 function spLaad(uri,f,vanaf){A.klaar=false;A.uri=uri;A.laadT=Date.now();A.onKlaar=f||null;if(vanaf)A.ctl.loadUri(uri,false,Math.floor(vanaf));else A.ctl.loadUri(uri)}
-/* Zichtbaar in beheer zodra er een kaart is; bedient de spelleider de speler van Spotify zelf, dan respecteren we dat. */
+/* Standaard uit beeld (Maarten, 24 dec 2026); alleen op verzoek zichtbaar. Bedient de spelleider de speler van Spotify zelf, dan respecteren we dat. */
 const spRaakt=()=>{const e=document.activeElement;return !!(e&&e.tagName==='IFRAME'&&$('spWrap').contains(e))};
-function spZicht(){const z=curView==='vBeheer'&&cardId!==null&&!!A.ctl&&!!sess&&!(S2&&(S2.goud||S2.film));$('spWrap').classList.toggle('zicht',z);document.body.classList.toggle('metsp',z)}
+function spZicht(){const z=!!A.toonSp&&curView==='vBeheer'&&cardId!==null&&!!A.ctl&&!!sess&&!(S2&&(S2.goud||S2.film));$('spWrap').classList.toggle('zicht',z);document.body.classList.toggle('metsp',z)}
 setInterval(spZicht,700);
 /* Bewaker: valt het nummer stil terwijl niemand op pauze drukte, dan gaat het vanzelf verder (eerst hervatten, dan opnieuw laden op dezelfde plek). */
 A.wilS=null;A.herN=0;A.evN=0;A.evT=0;A.evPos=0;A.herT=0;A.stil=0;
@@ -2186,7 +2187,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame
 
 /* ---------- nieuwe versie ----------
    versie.txt op de site noemt de laatste versie. Telefoons en de tv verversen zichzelf op een rustig moment; beheer krijgt een knop. */
-const VERSIE='24 dec 13:12:36';
+const VERSIE='24 dec 13:30:18';
 $('versie').textContent='Versie '+VERSIE;
 function versVernieuw(v){try{ss.set('kh-vpoging',v+'|'+Date.now())}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v.replace(/\W+/g,''));location.replace(u.href)}
 async function versCheck(){if(IN_CLAUDE||!/^http/.test(location.protocol)||document.hidden)return;
