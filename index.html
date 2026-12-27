@@ -716,6 +716,29 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 .bh-mode-o.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .bh-mode-o.on b::before{content:"✓ ";color:var(--accent)}
 @media (max-width:640px){.bh-mode{grid-template-columns:1fr}}
+/* NPO Radio 2 live */
+.rl-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.rl-btn i{font-style:normal}.rl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.rl-btn[aria-pressed="true"]{border-color:var(--accent)}
+.rl-btn .rl-l{max-width:190px;overflow:hidden;text-overflow:ellipsis}.rl-btn .rl-s{display:none}
+.rl-btn+.mic-btn{margin-left:0}
+@media (max-width:1240px){.rl-btn .rl-l{display:none}.rl-btn .rl-s{display:inline}.mic-btn span{display:none}.mic-btn{padding:7px 10px}}
+@media (max-width:900px){.rl-btn .rl-s{display:none}.rl-btn{padding:7px 10px}}
+.top:has(.player:not([hidden])) .rl-btn{margin-left:0;padding:7px 10px}.top:has(.player:not([hidden])) .rl-btn span{display:none}
+@media (max-width:1100px){.top:has(.player:not([hidden])) .rl-btn{margin-left:auto}.top:has(.player:not([hidden])) .rl-btn+.mic-btn{margin-left:0}}
+.top .player.radio{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;gap:12px}
+.rl-pp{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:14px;cursor:pointer}
+.rl-t{flex:1 1 auto;min-width:0;display:grid;line-height:1.35}
+.rl-t small{color:var(--muted);font-size:12px}.rl-t b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-t span{font-size:12.5px}.rl-t a{color:var(--accent)}
+.radio.on small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px}
+.np-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr,70px) + 8px);z-index:4;margin-top:20px;background:var(--surface-2);border:1px solid var(--accent);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.np-t{flex:1 1 260px;min-width:0;display:grid}.np-t small{color:var(--muted);font-size:12.5px}.np-t b{font-weight:500;overflow-wrap:anywhere}
+.np-a{display:flex;gap:8px;flex-wrap:wrap}
+.t2-row.live,.t2-row.live:hover{background:color-mix(in srgb,var(--accent) 16%,var(--bg));box-shadow:inset 4px 0 0 var(--accent);border-radius:8px}
+.t2-row.live .pos{padding-left:8px}
+.t2-row.live .artist::before{content:"● Nu live · ";color:var(--accent);font-weight:500}.t2-row.live.est .artist::before{content:"≈ Nu ongeveer · "}
+@media (max-width:640px){.np-bar{padding:10px 12px;gap:8px}.np-t{flex-basis:100%}.t2-row.live .pos{padding-left:5px;font-size:18px}.top:has(#radio:not([hidden]))~main .np-t{display:none}}
 /* ---------- Familie top 100: kerstsfeer (12 dec 2026) ---------- */
 body.fam-xmas{--accent:#f0c35a;--on-accent:#2b1d05}
 body.fam-xmas::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 8% 0%,rgba(190,40,52,.22),transparent 70%),radial-gradient(55% 45% at 95% 4%,rgba(34,120,74,.22),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(240,195,90,.10),transparent 70%)}
@@ -748,6 +771,7 @@ body.fam-xmas .nl-bar{border-color:rgba(240,195,90,.22)}
       <a href="#top2000" data-nav="top2000" title="NPO Radio 2 Top 2000">Top 2000</a>
       <a href="#bohm" data-nav="bohm" title="De familielijst">Familie top 100</a>
     </nav>
+    <button class="rl-btn" id="rl-btn" type="button"><i aria-hidden="true">📻</i><span class="rl-l">Radio 2 live</span><span class="rl-s">Radio 2</span></button>
     <button class="mic-btn" id="mic-btn" type="button" aria-label="Wat hoor ik? Laat een nummer herkennen" title="Wat hoor ik?">🎤<span> Wat hoor ik?</span></button>
   </div>
 </header>
@@ -851,7 +875,7 @@ function playerBox(){
   let el=document.getElementById("player");
   if(!el){ el=document.createElement("div"); el.id="player"; el.className="player"; el.setAttribute("role","region"); el.setAttribute("aria-label","Spotify-speler");
     el.innerHTML='<div id="player-slot"></div><button class="x" type="button" aria-label="Speler sluiten">✕</button>';
-    const bar=document.querySelector(".top .wrap"), mic=document.getElementById("mic-btn"); if(bar) bar.insertBefore(el,mic&&mic.parentNode===bar?mic:null); else document.body.appendChild(el);
+    const bar=document.querySelector(".top .wrap"), mic=document.getElementById("rl-btn"); if(bar) bar.insertBefore(el,mic&&mic.parentNode===bar?mic:null); else document.body.appendChild(el);
     el.querySelector(".x").addEventListener("click",()=>{ try{spCtl&&spCtl.pause();}catch(e){} el.hidden=true; hdrH(); }); }
   el.hidden=false; hdrH(); return el; }
 /* hoogte van de (sticky) kopbalk als CSS-variabele, zodat vastgezette blokken eronder blijven */
@@ -863,9 +887,11 @@ function spNotify(){ document.documentElement.classList.toggle("sp-playing",spPl
 function spUpd(d){ const dur=d.duration||0, pos=d.position||0;
   if(spOwner==="pk"&&pkQ_.length&&pkQi>=0&&dur>0&&Date.now()>pkLock&&d.isPaused&&(pos>=dur-1500||(pkLastPos>=dur-4000&&pos<1000))){ pkLastPos=0; pkEnded(); return; }
   if(spOwner==="pk"&&(!d.isPaused||pos>0)) pkLastPos=pos;
+  if(!d.isPaused&&!spPlaying&&rlWant){ rlStop(true); const pb=document.getElementById("player"); if(pb){ pb.hidden=false; hdrH(); } }   // Spotify gaat spelen: radio uit
   spPlaying=!d.isPaused; spNotify(); }
 async function spLoad(uri,owner,label){
   if(owner!=="pk"&&spOwner==="pk") pkSet(false);
+  if(document.getElementById("radio")) rlStop(true);
   spOwner=owner; spUri=uri; spWant=uri; playerBox();
   const api=await spApi();
   if(!api){ const [,ty,id]=uri.split(":"); document.getElementById("player-slot").innerHTML=`<iframe title="${esc(label||"Spotify")}" src="https://open.spotify.com/embed/${ty}/${encodeURIComponent(id)}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`; return; }
@@ -2611,10 +2637,10 @@ function t2mvHTML(m){ const {Y}=t2(); if(!m||m.st==="eerste") return "";
 const t2n=n=>Number(n).toLocaleString("nl-NL");
 const t2aLink=a=>`<a class="t2-al" href="#top2000-artiest-${t2().slugOf[a]}">${esc(a)}</a>`;
 function t2Tabs(cur){ const {Y}=t2(), L=Y[Y.length-1];
-  const tabs=[["top2000","Overzicht"],["top2000-"+L,"Edities"],["top2000-aller-tijden","Aller tijden"],["top2000-artiesten","Artiesten"],["top2000-records","Records"],["top2000-ontdek","Ontdek"]];
+  const tabs=[["top2000","Overzicht"],["top2000-"+L,"Edities"],["top2000-aller-tijden","Aller tijden"],["top2000-artiesten","Artiesten"],["top2000-records","Records"],["top2000-ontdek","Ontdek"]]; if(t2LiveOn()) tabs.unshift(["top2000-live","● Nu live"]);
   return `<nav class="t2-tabs" aria-label="Top 2000">${tabs.map(([h,l])=>`<a href="#${h}"${cur===l?' aria-current="page"':""}>${l}</a>`).join("")}</nav>`; }
 function t2Row(s,k,showMv=true){ const p=s.p[k];
-  return `<div class="t2-row"><span class="pos">${p}</span><span class="mvcell">${showMv?t2mvHTML(t2mv(s,k)):""}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${t2aLink(s.a)}</span></span><span class="yr">${s.yr||""}</span></div>`; }
+  return `<div class="t2-row" data-t2="${s.i}"><span class="pos">${p}</span><span class="mvcell">${showMv?t2mvHTML(t2mv(s,k)):""}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${t2aLink(s.a)}</span></span><span class="yr">${s.yr||""}</span></div>`; }
 function t2Dots(s){ const {Y}=t2(); return `<span class="t2-dots" aria-label="${s.n} van ${Y.length} edities">${s.p.map((p,k)=>`<i class="${p?(p<=10?"t10":"on"):""}" title="${Y[k]}: ${p?"#"+p:"niet genoteerd"}"></i>`).join("")}</span>`; }
 const T2DEC=[[0,1959,"tot 1960"],[1960,1969,"jaren '60"],[1970,1979,"jaren '70"],[1980,1989,"jaren '80"],[1990,1999,"jaren '90"],[2000,2009,"jaren '00"],[2010,2019,"jaren '10"],[2020,2099,"jaren '20"]];
 const T2DCOL=["#5b6b62","#3f7a8c","#5b8fd6","#9b7fe0","#d07fc0","#e8893a","#e8c547","#d8ef5e"];
@@ -2659,14 +2685,15 @@ function t2Home(){ const {Y,NE,S,ed,art}=t2(), L=NE-1, always=S.filter(s=>s.n===
 
 /* één editie */
 let t2Lim=200, t2F="all", t2Dec="", t2Q="";
-function t2Edition(year){ const {Y,S,ed}=t2(), k=Y.indexOf(year); if(k<0){ t2Home(); return; }
+function t2Edition(year,live=false){ const {Y,S,ed}=t2(), k=Y.indexOf(year); if(k<0){ t2Home(); return; }
   const c={nieuw:0,terug:0,up:0,down:0}; let hb=null;
   ed[k].forEach(i=>{ const m=t2mv(S[i],k); if(!m) return; if(m.st==="nieuw"){ c.nieuw++; if(!hb) hb=S[i]; } else if(m.st==="terug") c.terug++; else if(m.mv>0) c.up++; else if(m.mv<0) c.down++; });
-  t2Lim=200;
-  app.innerHTML=`${t2Tabs("Edities")}
+  t2Lim=live?2000:200; if(live){ t2Q=""; t2Dec=""; t2F="all"; }
+  app.innerHTML=`${t2Tabs(live?"● Nu live":"Edities")}
     <div class="pagehead"><div><div class="eyebrow">Top 2000</div><h1 style="margin-top:10px">${year}</h1></div>
       <div style="display:flex;gap:8px">${k>0?`<a class="btn ghost" href="#top2000-${Y[k-1]}">← ${Y[k-1]}</a>`:""}${k<Y.length-1?`<a class="btn ghost" href="#top2000-${Y[k+1]}">${Y[k+1]} →</a>`:""}</div></div>
     ${k>0?`<div class="t2-stats"><span class="stat"><b>${c.nieuw}</b> nieuw</span><span class="stat"><b>${c.terug}</b> terug</span><span class="stat"><b>${c.up}</b> gestegen</span><span class="stat"><b>${c.down}</b> gedaald</span>${hb?`<span class="stat">hoogste nieuwe: <b>${esc(hb.t)}</b> (#${hb.p[k]})</span>`:""}</div>`:`<p class="lede">De allereerste Top 2000, uitgezonden eind ${year}.</p>`}
+    ${live?npBarHTML():""}
     <div class="toolbar" style="margin-top:20px"><input class="search" type="search" id="t2q" placeholder="Zoek nummer of artiest" aria-label="Zoek in de lijst" value="${esc(t2Q)}">
       <select class="sort" id="t2dec" aria-label="Decennium"><option value="">Alle decennia</option>${T2DEC.map((d,i)=>`<option value="${i}"${String(i)===t2Dec?" selected":""}>${d[2]}</option>`).join("")}</select>
       <div class="filters" role="group" aria-label="Filter">${[["all","Alles"],["nieuw","Nieuw"],["terug","Terug"],["up","Stijgers"],["down","Dalers"]].map(([v,l])=>`<button type="button" data-f="${v}" aria-pressed="${t2F===v}">${l}</button>`).join("")}</div></div>
@@ -2679,11 +2706,11 @@ function t2Edition(year){ const {Y,S,ed}=t2(), k=Y.indexOf(year); if(k<0){ t2Hom
     document.getElementById("t2rows").innerHTML=l.length?l.slice(0,t2Lim).map(s=>t2Row(s,k)).join(""):'<p class="empty">Niets gevonden.</p>';
     const more=document.getElementById("t2more");
     more.innerHTML=l.length>t2Lim?`<button class="btn ghost" type="button" id="t2m">Toon meer (${t2n(l.length-t2Lim)} over)</button> <button class="btn ghost" type="button" id="t2all">Toon alles</button>`:"";
-    if(l.length>t2Lim){ document.getElementById("t2m").onclick=()=>{ t2Lim+=300; draw(); }; document.getElementById("t2all").onclick=()=>{ t2Lim=2000; draw(); }; } };
+    if(l.length>t2Lim){ document.getElementById("t2m").onclick=()=>{ t2Lim+=300; draw(); }; document.getElementById("t2all").onclick=()=>{ t2Lim=2000; draw(); }; } npMark(); };
   let qt; document.getElementById("t2q").addEventListener("input",e=>{ t2Q=e.target.value; clearTimeout(qt); qt=setTimeout(()=>{ t2Lim=200; draw(); },150); });
   document.getElementById("t2dec").addEventListener("change",e=>{ t2Dec=e.target.value; t2Lim=200; draw(); });
   app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{ t2F=b.dataset.f; app.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b)); t2Lim=200; draw(); }));
-  draw(); }
+  if(live){ npWire(); draw(); setTimeout(()=>{ npLastI=null; npMark(); },60); } else draw(); }
 
 /* aller tijden */
 function t2AllTime(){ const {Y,NE,at}=t2(); let lim=200, q="";
@@ -3566,6 +3593,115 @@ function famSnow(on){ let c=document.getElementById("fam-snow");
   step(); }
 function famXmas(on){ document.body.classList.toggle("fam-xmas",on); famSnow(on); }
 
+
+/* ---------- NPO Radio 2 live (Maarten, 27 dec 2026) ----------
+   Knop 📻 in de kopbalk: livestream van NPO Radio 2 (eigen balk in de kopbalk; Spotify en radio pauzeren elkaar).
+   #top2000-live: lijst van de lopende editie met het nummer dat nu draait, met automatisch meelopen.
+   Wat draait er? 1) NPO-adres (precies), 2) anders schatting op de uurlijst van de NPO (NPORADIO2TOP2000-2026.pdf). */
+const RL_STREAMS=["https://icecast.omroep.nl/radio2-bb-mp3","https://icecast.omroep.nl/radio2-bb-aac"], RL_SITE="https://www.nporadio2.nl/";
+const RL_FEEDS=["https://www.nporadio2.nl/api/tracks","https://www.nporadio2.nl/api/miniplayer/info?channel=npo-radio-2"];
+/* uitzending: begin (Nederlandse tijd) en per uur het eerste (hoogste) nummer. Nieuwe editie = year, t0 en h vervangen */
+const T2LIVE={year:2026,t0:Date.UTC(2026,11,24,23),h:[2000,1988,1972,1957,1943,1929,1913,1900,1888,1876,1864,1851,1838,1825,1813,1802,1790,1777,1765,1753,1739,1724,1710,1698,1684,1671,1656,1642,1627,1615,1605,1594,1582,1572,1560,1548,1536,1525,1515,1502,1489,1476,1464,1451,1439,1427,1415,1402,1390,1377,1362,1348,1334,1321,1307,1294,1283,1271,1259,1247,1234,1222,1212,1200,1188,1177,1165,1152,1140,1127,1115,1105,1093,1079,1066,1053,1040,1026,1012,999,989,977,966,955,947,934,921,910,900,889,877,867,854,841,829,814,802,788,774,766,752,739,725,712,700,691,680,670,661,648,636,625,614,601,588,575,563,551,539,526,514,501,489,479,467,454,443,433,421,410,400,390,381,369,358,349,336,325,313,302,290,278,267,254,242,230,217,207,194,182,173,163,153,142,132,120,110,100,90,81,71,59,50,41,32,24,16,9]};
+const t2LiveEnd=()=>T2LIVE.t0+T2LIVE.h.length*3600e3;
+const t2LiveOn=(now=Date.now())=>!!D.t2k&&D.t2k.y.includes(T2LIVE.year)&&now>=T2LIVE.t0&&now<t2LiveEnd();
+const t2Hour=now=>Math.floor((now-T2LIVE.t0)/3600e3);
+const t2HourR=u=>{ const h=T2LIVE.h; return u<0||u>=h.length?null:[h[u],(u+1<h.length?h[u+1]:0)+1]; };   // [hoogste, laagste plek] in dat uur
+function t2Est(now){ const u=t2Hour(now), r=t2HourR(u); if(!r) return 0; const f=(now-T2LIVE.t0-u*3600e3)/3600e3; return r[0]-Math.min(r[0]-r[1],Math.floor(f*(r[0]-r[1]+1))); }
+
+/* koppelen op titel + artiest; NPO en Wikipedia schrijven namen soms anders */
+const npKey=s=>norm(String(s||"").replace(/ø/gi,"o").replace(/p!nk/gi,"pink")).replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/\b(ft|feat|featuring|met|and|en)\b\.?|^the /g," ").replace(/[^a-z0-9]/g,"")||norm(String(s||"")).replace(/[^a-z0-9]/g,"");
+function npDice(a,b){ if(a===b) return 1; if(a.length<2||b.length<2) return 0; const m={}; let n=0; for(let i=0;i<a.length-1;i++){ const g=a.substr(i,2); m[g]=(m[g]||0)+1; } for(let i=0;i<b.length-1;i++){ const g=b.substr(i,2); if(m[g]>0){ m[g]--; n++; } } return 2*n/(a.length+b.length-2); }
+function npMatch(artist,title,now){ const {Y,S,ed}=t2(), k=Y.indexOf(T2LIVE.year); if(k<0) return null; const T=npKey(title), A=npKey(artist), u=t2Hour(now);
+  const best=(from,to,min)=>{ let b=null,bs=min; for(let p=Math.max(1,to);p<=Math.min(2000,from);p++){ const s=S[ed[k][p-1]]; if(!s) continue; const kk=s.npk||(s.npk=[npKey(s.t),npKey(s.a)]);
+      const dt=npDice(T,kk[0]); if(dt<.45) continue; let da=npDice(A,kk[1]); if(A&&kk[1]&&(A.includes(kk[1])||kk[1].includes(A))) da=Math.max(da,.9);
+      const sc=dt*.6+da*.4; if(sc>bs){ bs=sc; b=s; } } return b; };
+  const a=t2HourR(Math.max(0,u-1)), z=t2HourR(Math.min(T2LIVE.h.length-1,u+1));
+  return (a&&z&&best(a[0],z[1],.58))||best(2000,1,.86); }
+
+let npNow=null, npOff=0, npBusy=false;   // npNow = {src:"npo"|"schat", s: nummer uit de lijst of null, a, t}
+const amsOff=ms=>Date.parse(new Date(ms).toLocaleString("sv-SE",{timeZone:"Europe/Amsterdam"}).replace(" ","T")+"Z")-Math.floor(ms/1000)*1000;
+const amsMs=x=>{ if(!x) return NaN; if(/Z$|[+-]\d\d:?\d\d$/.test(x)) return Date.parse(x); const u=Date.parse(String(x).replace(" ","T")+"Z"); return u-amsOff(u); };
+async function npFetch(){ if(IS_CLAUDE||Date.now()<npOff) return null;
+  for(const url of RL_FEEDS){ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),6000);
+    try{ const r=await fetch(url,{credentials:"omit",cache:"no-store",signal:ac.signal}); if(!r.ok) continue; const j=await r.json();
+      const l=Array.isArray(j&&j.data)?j.data:(((j||{}).data||{}).radioTrackPlays||{}).data; if(!Array.isArray(l)) continue;
+      const now=Date.now(), x=l.map(o=>({a:o.artist,t:o.title||o.name||o.song,st:amsMs(o.startdatetime)})).filter(o=>o.a&&o.t&&!(o.st>now+60e3)).sort((p,q)=>(q.st||0)-(p.st||0))[0];
+      if(x&&!(now-x.st>15*60e3)) return x;
+      if(x) return null;   // verouderd: schatting is dan beter
+    }catch(e){}finally{ clearTimeout(to); } }
+  npOff=Date.now()+10*60e3; return null; }
+async function npTick(){ const on=t2LiveOn(); if(npBusy||(document.hidden&&!rlWant)) return;
+  if(!on&&!rlWant){ if(npNow){ npNow=null; } npShow(); return; }
+  npBusy=true; let x=null; try{ x=await npFetch(); }finally{ npBusy=false; }
+  const now=Date.now();
+  if(x){ const s=t2LiveOn(now)?npMatch(x.a,x.t,now):null; npNow={src:"npo",s,a:x.a,t:x.t}; }
+  else if(t2LiveOn(now)){ const p=t2Est(now), {Y,S,ed}=t2(), s=S[ed[Y.indexOf(T2LIVE.year)][p-1]]; npNow=s?{src:"schat",s,a:s.a,t:s.t}:null; }
+  else npNow=null;
+  npShow(); }
+const npPos=s=>s.p[t2().Y.indexOf(T2LIVE.year)];
+const npTxt=n=>n?`${n.s?(n.src==="schat"?"≈ ":"")+"#"+npPos(n.s)+" · ":""}${n.t} – ${n.a}`:"";
+function npShow(){ const on=t2LiveOn(), b=document.getElementById("rl-btn");
+  if(b){ const tx=on&&npNow?npTxt(npNow):on?"Nu live":"Radio 2 live"; b.querySelector(".rl-l").textContent=tx; b.querySelector(".rl-s").textContent=on?"Nu live":"Radio 2"; b.title=(rlWant?"Pauzeer":"Luister live naar")+" NPO Radio 2"+(npNow?"\nNu: "+npTxt(npNow):""); b.setAttribute("aria-label",(rlWant?"Pauzeer":"Luister live naar")+" NPO Radio 2"); b.setAttribute("aria-pressed",!!rlWant); }
+  rlShow(); npBar(); npMark();
+  if("mediaSession" in navigator&&rlWant){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:npNow?npNow.t:"NPO Radio 2",artist:npNow?npNow.a:"Live",album:"NPO Radio 2 live"}); }catch(e){} } }
+
+/* radio: eigen balk in de kopbalk */
+let rlA=null, rlWant=false, rlSt="", rlI=0, rlTo=0;
+function rlBox(){ let el=document.getElementById("radio"); if(el) return el;
+  el=document.createElement("div"); el.id="radio"; el.className="player radio"; el.hidden=true; el.setAttribute("role","region"); el.setAttribute("aria-label","NPO Radio 2 live");
+  el.innerHTML='<button class="rl-pp" type="button"></button><div class="rl-t"><small></small><b></b><span></span></div><button class="x" type="button" aria-label="Radio sluiten">✕</button>';
+  const bar=document.querySelector(".top .wrap"); bar.insertBefore(el,document.getElementById("rl-btn"));
+  el.querySelector(".rl-pp").addEventListener("click",rlToggle); el.querySelector(".x").addEventListener("click",()=>{ rlStop(true); });
+  return el; }
+function rlShow(){ const el=document.getElementById("radio"); if(!el||el.hidden) return; const on=t2LiveOn(), pp=el.querySelector(".rl-pp");
+  pp.textContent=rlWant?"❚❚":"▶"; pp.setAttribute("aria-label",rlWant?"Pauzeer de radio":"Speel de radio af");
+  el.querySelector("small").textContent="NPO Radio 2 · "+(rlSt==="fout"?"geen verbinding":!rlWant?"gepauzeerd":rlSt==="speelt"?"live":"verbinden…"); el.classList.toggle("on",rlSt==="speelt");
+  el.querySelector("b").textContent=rlSt==="fout"?"De stream komt niet door.":npNow?npTxt(npNow):"Live-uitzending";
+  const x=rlSt==="fout"?`<a href="${RL_SITE}" target="_blank" rel="noopener">Luister op nporadio2.nl ↗</a>`:on?'<a href="#top2000-live">Volg in de lijst →</a>':`<a href="${RL_SITE}" target="_blank" rel="noopener">nporadio2.nl ↗</a>`;
+  const sp=el.querySelector(".rl-t span"); if(sp.innerHTML!==x) sp.innerHTML=x; }
+function rlLoad(){ clearTimeout(rlTo); rlSt="laden"; rlA.src=RL_STREAMS[rlI]+"?t="+Date.now();   // steeds opnieuw: anders hoor je na een pauze oude uitzending
+  const p=rlA.play(); if(p&&p.catch) p.catch(e=>{ if(rlWant&&e&&e.name==="NotAllowedError"){ rlWant=false; clearTimeout(rlTo); rlSt=""; npShow(); } });
+  rlTo=setTimeout(()=>rlFail(),12000); rlShow(); }
+function rlFail(){ if(!rlWant) return; clearTimeout(rlTo); if(rlI<RL_STREAMS.length-1){ rlI++; rlLoad(); return; }
+  rlWant=false; rlSt="fout"; rlDrop(); npShow(); }
+function rlDrop(){ if(rlA){ rlA.pause(); rlA.removeAttribute("src"); rlA.load(); } }
+function rlStart(){ if(!rlA){ rlA=new Audio(); rlA.preload="none";
+    rlA.addEventListener("playing",()=>{ if(!rlWant) return; clearTimeout(rlTo); rlSt="speelt"; rlShow(); });
+    rlA.addEventListener("waiting",()=>{ if(rlWant&&rlSt==="speelt"){ rlSt="laden"; clearTimeout(rlTo); rlTo=setTimeout(rlFail,15000); rlShow(); } });
+    rlA.addEventListener("error",()=>{ if(rlWant&&rlA.getAttribute("src")) rlFail(); });
+    rlA.addEventListener("ended",()=>{ if(rlWant) rlLoad(); });
+    rlA.addEventListener("pause",()=>{ if(rlWant&&rlSt==="speelt"&&!rlA.ended) rlStop(false); }); }   // pauze via toetsenbord of vergrendelscherm
+  spWant=null; if(spCtl){ try{ spCtl.pause(); }catch(e){} } else { const sl=document.getElementById("player-slot"); if(sl) sl.innerHTML=""; }
+  const pb=document.getElementById("player"); if(pb) pb.hidden=true;
+  rlWant=true; rlI=0; rlBox().hidden=false; hdrH(); rlLoad(); npShow(); npTick(); }
+function rlStop(close){ rlWant=false; clearTimeout(rlTo); rlSt=""; rlDrop(); const el=document.getElementById("radio"); if(el&&close) el.hidden=true; hdrH(); npShow(); }
+function rlToggle(){ if(IS_CLAUDE){ if(t2LiveOn()) location.hash="top2000-live"; toast("Luisteren kan alleen in de websiteversie."); return; } if(rlWant) rlStop(false); else rlStart(); }
+
+/* lijst: markering, balk en automatisch meelopen */
+let npFollow=true, npAuto=0, npLastI=null;
+const npView=()=>location.hash==="#top2000-live"&&t2LiveOn();
+function npMark(){ if(!/^#top2000-(live|\d{4})$/.test(location.hash)||(location.hash!=="#top2000-live"&&location.hash!=="#top2000-"+T2LIVE.year)) return;
+  const s=t2LiveOn()&&npNow?npNow.s:null, est=!!npNow&&npNow.src==="schat"; if(!s&&npNow&&t2LiveOn()) return;   // jingle of nummer buiten de lijst: laatste markering blijft staan
+  document.querySelectorAll(".t2-row.live").forEach(r=>{ if(!s||+r.dataset.t2!==s.i) r.classList.remove("live","est"); });
+  if(!s) return; const row=document.querySelector(`#t2rows .t2-row[data-t2="${s.i}"]`); if(row){ row.classList.add("live"); row.classList.toggle("est",est); }
+  if(npView()&&npFollow&&npLastI!==s.i&&row) npGo(npLastI!==null); }
+function npGo(smooth){ const row=document.querySelector("#t2rows .t2-row.live"); if(!row||!npNow||!npNow.s) return; npLastI=npNow.s.i;
+  const r=row.getBoundingClientRect(), y=scrollY+r.top+r.height/2-innerHeight*.5, far=Math.abs(y-scrollY)>innerHeight, sm=smooth&&!far&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
+  npAuto=Date.now()+(sm?1500:300); window.scrollTo({top:y,behavior:sm?"smooth":"instant"}); }
+function npBack(){ npFollow=true; if(!document.querySelector("#t2rows .t2-row.live")||t2Q||t2Dec!==""||t2F!=="all"){ npLastI=null; t2Edition(T2LIVE.year,true); return; } npGo(false); npBar(); }
+function npBarHTML(){ return `<div class="np-bar" id="np-bar"><div class="np-t" role="status"><small></small><b></b></div><div class="np-a"><button class="btn ghost sm" type="button" id="np-f"></button>${IS_CLAUDE?"":'<button class="btn sm" type="button" id="np-l"></button>'}</div></div>`; }
+function npWire(){ document.getElementById("np-f").addEventListener("click",()=>{ if(npFollow){ npFollow=false; npBar(); } else npBack(); }); const l=document.getElementById("np-l"); if(l) l.addEventListener("click",rlToggle); npBar(); }
+function npBar(){ const el=document.getElementById("np-bar"); if(!el) return; if(!t2LiveOn()){ route(); return; }
+  const set=(q,x)=>{ const e=el.querySelector(q); if(e&&e.textContent!==x) e.textContent=x; };
+  set("small",!npNow?"Even kijken wat er draait…":npNow.src==="npo"?(npNow.s?"Nu op NPO Radio 2":"Nu op NPO Radio 2 (niet in de lijst)"):"Nu ongeveer · geschat op de uurlijst van de NPO"); set("b",npTxt(npNow));
+  set("#np-f",npFollow?"✓ Loopt mee":"Terug naar live"); el.querySelector("#np-f").setAttribute("aria-pressed",npFollow); set("#np-l",rlWant?"❚❚ Pauze":"▶ Luister live"); }
+function t2Live(){ if(!t2LiveOn()){ t2Edition(T2LIVE.year); return; } npFollow=true; npLastI=null; t2Edition(T2LIVE.year,true); if(!npNow) npTick(); }
+/* zelf wegscrollen = meelopen uit */
+addEventListener("scroll",()=>{ if(!npFollow||Date.now()<npAuto||npLastI===null||!npView()) return; const row=document.querySelector("#t2rows .t2-row.live"); if(!row) return;
+  const r=row.getBoundingClientRect(); if(Math.abs(r.top+r.height/2-innerHeight/2)>innerHeight*.45){ npFollow=false; npBar(); } },{passive:true});
+(function(){ const b=document.getElementById("rl-btn"); if(b) b.addEventListener("click",rlToggle);
+  setInterval(npTick,20000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) npTick(); }); setTimeout(npTick,300); })();
+
 /* ---------- router ---------- */
 function route(){
   const h=location.hash.slice(1)||"start";
@@ -3583,6 +3719,7 @@ function route(){
   else if(h==="platenkast"){viewPlatenkast();nav=h;}
   else if(h==="top2000"){t2Home();nav="top2000";}
   else if(h==="bohm"){viewBohm();nav="bohm";}
+  else if(h==="top2000-live"){t2Live();nav="top2000";}
   else if(/^top2000-\d{4}$/.test(h)){t2Edition(+h.slice(8));nav="top2000";}
   else if(h==="top2000-aller-tijden"){t2AllTime();nav="top2000";}
   else if(h==="top2000-artiesten"){t2Artists();nav="top2000";}
