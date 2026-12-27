@@ -544,6 +544,13 @@ html.sp-playing .hub #dt-arm,.hub.fake #dt-arm{transform:none}
 .t2-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .t2-hist .hist{grid-template-columns:70px 80px minmax(0,1fr)}
 .t2-hist .hist .mvcell{display:block}
+.t2-more-of .hist{grid-template-columns:minmax(0,1fr) 104px 58px}
+.t2-more-of .now{color:var(--accent);font-weight:500}
+.t2-now{color:var(--accent);font-weight:500}
+.t2-row.at6{grid-template-columns:52px minmax(0,1fr) 64px 90px 80px 90px}.t2-row.at6:not(.t2-head) .now{color:var(--accent);font-weight:500}
+@media (max-width:640px){.t2-row.at6{grid-template-columns:46px minmax(0,1fr) 54px 58px}.t2-row.at6 .nn,.t2-row.at6 .hh{display:none}.t2-row.at6.t2-head{display:grid}}
+.t2-row.at6.t2-head .c{font-size:inherit;color:inherit}
+.t2-mh{color:var(--muted);font-size:12.5px}.t2-mh span+span{text-align:right}
 @media (max-width:900px){.grid2,.t2-home{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .t2-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
@@ -2717,10 +2724,10 @@ function t2AllTime(){ const {Y,NE,at}=t2(); let lim=200, q="";
   app.innerHTML=`${t2Tabs("Aller tijden")}<div class="eyebrow">Top 2000 · ${Y[0]}–${Y[NE-1]}</div><h1 style="margin-top:10px">Aller tijden</h1>
     <p class="lede">Alle ${t2n(at.length)} nummers die ooit in de Top 2000 stonden, op punten over ${NE} edities (plek 1 = 2000 punten, plek 2000 = 1 punt).</p>
     <div class="toolbar" style="margin-top:20px"><input class="search" type="search" id="t2q" placeholder="Zoek nummer of artiest" aria-label="Zoek"></div>
-    <div class="t2-row at t2-head"><span>#</span><span>Nummer</span><span class="c">Noteringen</span><span class="c">Hoogste</span><span class="c">Punten</span></div>
+    <div class="t2-row at at6 t2-head"><span>#</span><span>Nummer</span><span class="c now">${Y[NE-1]}</span><span class="c nn">Noteringen</span><span class="c hh">Hoogste</span><span class="c">Punten</span></div>
     <div id="t2rows"></div><div class="t2-more" id="t2more"></div>`;
   const draw=()=>{ const nq=norm(q.trim()); const l=nq?at.filter(s=>norm(s.t+" "+s.a).includes(nq)):at;
-    document.getElementById("t2rows").innerHTML=l.slice(0,lim).map(s=>`<div class="t2-row at"><span class="pos">${s.rank}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${t2aLink(s.a)}</span></span><span class="c">${s.n}×</span><span class="c">#${s.best}</span><span class="c pts">${t2n(s.pts)}</span></div>`).join("")||'<p class="empty">Niets gevonden.</p>';
+    document.getElementById("t2rows").innerHTML=l.slice(0,lim).map(s=>`<div class="t2-row at at6"><span class="pos">${s.rank}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${t2aLink(s.a)}</span></span><span class="c now">${s.p[NE-1]?"#"+s.p[NE-1]:"–"}</span><span class="c nn">${s.n}×</span><span class="c hh">#${s.best}</span><span class="c pts">${t2n(s.pts)}</span></div>`).join("")||'<p class="empty">Niets gevonden.</p>';
     document.getElementById("t2more").innerHTML=l.length>lim?`<button class="btn ghost" type="button" id="t2m">Toon meer (${t2n(l.length-lim)} over)</button>`:"";
     const m=document.getElementById("t2m"); if(m) m.onclick=()=>{ lim+=300; draw(); }; };
   let qt; document.getElementById("t2q").addEventListener("input",e=>{ q=e.target.value; clearTimeout(qt); qt=setTimeout(()=>{ lim=200; draw(); },150); });
@@ -2736,7 +2743,7 @@ function t2Song(i){ const {Y,NE,S,bySlug,slugOf}=t2(), s=S[i]; if(!s){ t2Home();
     <div class="t2-stats"><span class="stat"><b>#${s.rank}</b> aller tijden</span><span class="stat"><b>${s.n}</b> van ${NE} edities</span><span class="stat">hoogste <b>#${s.best}</b> (${bestYears.length>3?bestYears.length+"×":bestYears.join(", ")})</span><span class="stat">gemiddeld <b>#${Math.round(s.avg)}</b></span><span class="stat"><b>${t2n(s.pts)}</b> punten</span>${s.p[NE-1]?`<span class="stat">${Y[NE-1]}: <b>#${s.p[NE-1]}</b></span>`:`<span class="stat">niet in ${Y[NE-1]}</span>`}</div>
     <section class="spot" style="margin-top:24px"><h2>Door de jaren heen</h2>${t2Line([{p:s.p,c:"var(--accent)"}])}${t2Dots(s)}</section>
     <div class="grid2" style="margin-top:28px"><section><h2>Alle noteringen</h2><div class="rows t2-hist">${rowsH}</div></section>
-      <section><h2>Meer van ${t2aLink(s.a)}</h2>${others.length?`<div class="rows">${others.map(o=>`<a class="hist" style="grid-template-columns:minmax(0,1fr) auto" href="#top2000-nummer-${o.i}"><span class="title">${esc(o.t)}</span><span class="pts">#${o.rank} · ${o.n}×</span></a>`).join("")}</div>`:`<p class="muted">Dit is het enige nummer van ${esc(s.a)} in de Top 2000.</p>`}
+      <section><h2>Meer van ${t2aLink(s.a)}</h2>${others.length?`<div class="rows t2-more-of"><div class="hist t2-mh"><span>Nummer</span><span>Aller tijden</span><span>${Y[NE-1]}</span></div>${others.map(o=>`<a class="hist" href="#top2000-nummer-${o.i}"><span class="title">${esc(o.t)}</span><span class="pts">#${o.rank} · ${o.n}×</span><span class="pts now"${o.p[NE-1]?"":` title="Niet in ${Y[NE-1]}" aria-label="niet in ${Y[NE-1]}"`}>${o.p[NE-1]?"#"+o.p[NE-1]:"–"}</span></a>`).join("")}</div>`:`<p class="muted">Dit is het enige nummer van ${esc(s.a)} in de Top 2000.</p>`}
       <p style="margin-top:16px"><a class="alink" href="https://open.spotify.com/search/${encodeURIComponent(s.a+" "+s.t)}" target="_blank" rel="noopener">Zoek op Spotify ↗</a> · <a class="alink" href="#top2000-ontdek" id="t2duel">Vergelijk in een duel</a></p></section></div>`;
   document.getElementById("t2duel").addEventListener("click",()=>{ t2DuelA=s.i; }); }
 
@@ -2759,7 +2766,7 @@ function t2Artist(slug){ const {Y,NE,bySlug}=t2(), a=bySlug[slug]; if(!a){ t2Art
     <div class="t2-stats"><span class="stat"><b>#${a.rank}</b> van alle artiesten</span><span class="stat"><b>${a.songs.length}</b> ${a.songs.length===1?"nummer":"nummers"}</span><span class="stat"><b>${t2n(a.n)}</b> noteringen</span><span class="stat"><b>${t2n(a.pts)}</b> punten</span><span class="stat">${Y[NE-1]}: <b>${per[NE-1]}</b> ${per[NE-1]===1?"nummer":"nummers"}</span>${mx>1?`<span class="stat">meeste: <b>${mx}</b> in ${Y[mk]}</span>`:""}</div>
     ${a.songs.length>1?`<section class="spot" style="margin-top:24px"><h2>Aantal nummers per editie</h2>${t2Bars(per,{h:170})}</section>`:""}
     <h2 style="margin-top:28px">Nummers</h2>
-    <div class="rows">${a.songs.map(s=>`<div class="t2-row art"><span class="pos dim" title="Aller tijden">${s.rank}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${s.yr||""} · ${s.n}× · hoogste #${s.best}</span></span><span class="dotcell">${t2Dots(s)}</span></div>`).join("")}</div>`; }
+    <div class="rows">${a.songs.map(s=>`<div class="t2-row art"><span class="pos dim" title="Aller tijden">${s.rank}</span><span class="tt"><a class="title stretch" href="#top2000-nummer-${s.i}">${esc(s.t)}</a><span class="artist">${s.p[NE-1]?`<b class="t2-now">${Y[NE-1]}: #${s.p[NE-1]}</b>`:`niet in ${Y[NE-1]}`} · hoogste #${s.best} · ${s.n}×${s.yr?" · uit "+s.yr:""}</span></span><span class="dotcell">${t2Dots(s)}</span></div>`).join("")}</div>`; }
 
 /* records */
 function t2Records(){ const {Y,NE,S,ed,at,art}=t2(), L=NE-1;
@@ -3621,11 +3628,13 @@ function npMatch(artist,title,now){ const {Y,S,ed}=t2(), k=Y.indexOf(T2LIVE.year
 let npNow=null, npOff=0, npBusy=false;   // npNow = {src:"npo"|"schat", s: nummer uit de lijst of null, a, t}
 const amsOff=ms=>Date.parse(new Date(ms).toLocaleString("sv-SE",{timeZone:"Europe/Amsterdam"}).replace(" ","T")+"Z")-Math.floor(ms/1000)*1000;
 const amsMs=x=>{ if(!x) return NaN; if(/Z$|[+-]\d\d:?\d\d$/.test(x)) return Date.parse(x); const u=Date.parse(String(x).replace(" ","T")+"Z"); return u-amsOff(u); };
+const npTitle=x=>{ const m=String(x||"").match(/^\s*#?\s*(\d{1,4})\s*:\s*(.+)$/); return m&&+m[1]>=1&&+m[1]<=2000?{t:m[2],pos:+m[1]}:{t:x}; };
+function npFind(x,now){ if(x.pos){ const {Y,S,ed}=t2(), s=S[ed[Y.indexOf(T2LIVE.year)][x.pos-1]]; if(s&&(npDice(npKey(x.t),npKey(s.t))>=.4||npDice(npKey(x.a),npKey(s.a))>=.6)) return s; } return npMatch(x.a,x.t,now); }
 async function npFetch(){ if(IS_CLAUDE||Date.now()<npOff) return null;
   for(const url of RL_FEEDS){ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),6000);
     try{ const r=await fetch(url,{credentials:"omit",cache:"no-store",signal:ac.signal}); if(!r.ok) continue; const j=await r.json();
       const l=Array.isArray(j&&j.data)?j.data:(((j||{}).data||{}).radioTrackPlays||{}).data; if(!Array.isArray(l)) continue;
-      const now=Date.now(), x=l.map(o=>({a:o.artist,t:o.title||o.name||o.song,st:amsMs(o.startdatetime)})).filter(o=>o.a&&o.t&&!(o.st>now+60e3)).sort((p,q)=>(q.st||0)-(p.st||0))[0];
+      const now=Date.now(), x=l.map(o=>({a:o.artist,...npTitle(o.title||o.name||o.song),st:amsMs(o.startdatetime)})).filter(o=>o.a&&o.t&&!(o.st>now+60e3)).sort((p,q)=>(q.st||0)-(p.st||0))[0];
       if(x&&!(now-x.st>15*60e3)) return x;
       if(x) return null;   // verouderd: schatting is dan beter
     }catch(e){}finally{ clearTimeout(to); } }
@@ -3634,7 +3643,7 @@ async function npTick(){ const on=t2LiveOn(); if(npBusy||(document.hidden&&!rlWa
   if(!on&&!rlWant){ if(npNow){ npNow=null; } npShow(); return; }
   npBusy=true; let x=null; try{ x=await npFetch(); }finally{ npBusy=false; }
   const now=Date.now();
-  if(x){ const s=t2LiveOn(now)?npMatch(x.a,x.t,now):null; npNow={src:"npo",s,a:x.a,t:x.t}; }
+  if(x){ const s=t2LiveOn(now)?npFind(x,now):null; npNow={src:"npo",s,a:x.a,t:x.t}; }
   else if(t2LiveOn(now)){ const p=t2Est(now), {Y,S,ed}=t2(), s=S[ed[Y.indexOf(T2LIVE.year)][p-1]]; npNow=s?{src:"schat",s,a:s.a,t:s.t}:null; }
   else npNow=null;
   npShow(); }
